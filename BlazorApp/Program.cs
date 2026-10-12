@@ -1,10 +1,16 @@
 using BlazorApp.Components;
+using BlazorApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Seul point d'accès à la WebAPI : la BaseAddress vient de la config (clé WebApi:BaseUrl).
+builder.Services.AddHttpClient<EnergyApi>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["WebApi:BaseUrl"]
+        ?? throw new InvalidOperationException("Configuration manquante : WebApi:BaseUrl.")));
 
 var app = builder.Build();
 
