@@ -1,7 +1,12 @@
+using WebAPI.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Services
 builder.Services.AddControllers();
+
+// Données : store en mémoire, à remplacer par le DbContext EF Core.
+builder.Services.AddSingleton<EnergyStore>();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
