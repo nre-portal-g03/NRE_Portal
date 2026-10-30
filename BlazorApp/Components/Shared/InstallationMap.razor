@@ -9,6 +9,11 @@
     <div class="alert alert-warning mt-2" role="alert">@mapError</div>
 }
 
+@if (FederalInstallations.Count > 0)
+{
+    <p class="text-muted small mt-2 mb-0">@FederalInstallations.Count installations du registre de l'OFEN en Valais (petits points).</p>
+}
+
 @if (Installations.Count == 0)
 {
     <p class="text-muted small mt-2 mb-0">Aucune installation enregistrée pour le moment.</p>
@@ -33,7 +38,12 @@ else
     [Parameter]
     public IReadOnlyList<Installation> Installations { get; set; } = [];
 
+    [Parameter]
+    public IReadOnlyList<FederalInstallation> FederalInstallations { get; set; } = [];
+
     private ElementReference mapElement;
+    // Le registre compte des milliers de points : on ne le renvoie au navigateur que s'il a changé.
+    private IReadOnlyList<FederalInstallation>? renderedFederalInstallations;
     private IJSObjectReference? module;
     private string? mapError;
     private bool initialized;
@@ -54,6 +64,12 @@ else
             }
 
             await module!.InvokeVoidAsync("update", mapElement, Installations);
+
+            if (!ReferenceEquals(renderedFederalInstallations, FederalInstallations))
+            {
+                await module!.InvokeVoidAsync("updateFederal", mapElement, FederalInstallations);
+                renderedFederalInstallations = FederalInstallations;
+            }
         }
         catch (JSException ex)
         {

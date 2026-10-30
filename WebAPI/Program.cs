@@ -16,6 +16,12 @@ builder.Services.AddHttpClient<SwissAddressGeocoder>(client =>
     client.BaseAddress = new Uri("https://api3.geo.admin.ch/");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<FederalInstallationSource>(client =>
+{
+    client.BaseAddress = new Uri("https://data.geo.admin.ch/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();

@@ -31,6 +31,12 @@ Installations and renewable energy types are stored in the Azure SQL database
 `NRE` on `nre.database.windows.net`. See [the data model](docs/data-model.md).
 The API no longer writes to `%LOCALAPPDATA%/NREPortal/installations.json`.
 
+The map also shows the photovoltaic, wind, biogas and hydroelectric installations
+of Valais from the SFOE register of [electricity production plants](https://opendata.swiss/fr/dataset/elektrizitatsproduktionsanlagen)
+(`GET api/federal-installations`). The WebAPI downloads this register on the
+first request after it starts and keeps it in memory only; it is never written
+to the database.
+
 Configure `ConnectionStrings:NreDatabase` in **WebAPI > Manage User Secrets**
 in Visual Studio. Use the SQL Server login assigned to you; keep the password
 outside Git. The secret has this shape:

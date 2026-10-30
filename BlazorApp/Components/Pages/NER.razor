@@ -4,6 +4,7 @@
 @attribute [StreamRendering]
 @inject EnergyApi Api
 @inject InstallationApi InstallationApi
+@inject FederalInstallationApi FederalInstallationApi
 
 <PageTitle>Nouvelles énergies renouvelables</PageTitle>
 
@@ -52,7 +53,11 @@
             {
                 <div class="alert alert-warning" role="alert">@installationError</div>
             }
-            <InstallationMap Installations="installations" />
+            @if (federalInstallationError is not null)
+            {
+                <div class="alert alert-warning" role="alert">@federalInstallationError</div>
+            }
+            <InstallationMap Installations="installations" FederalInstallations="federalInstallations" />
         </div>
     </div>
 </div>
@@ -62,6 +67,8 @@
     private string? error;
     private IReadOnlyList<Installation> installations = [];
     private string? installationError;
+    private IReadOnlyList<FederalInstallation> federalInstallations = [];
+    private string? federalInstallationError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -81,6 +88,15 @@
         catch (Exception)
         {
             installationError = "Les installations enregistrées n'ont pas pu être chargées.";
+        }
+
+        try
+        {
+            federalInstallations = await FederalInstallationApi.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            federalInstallationError = "Les installations du registre de l'OFEN n'ont pas pu être chargées.";
         }
     }
 }

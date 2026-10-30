@@ -3,7 +3,10 @@
 La base Azure SQL `NRE` contient les données métier persistantes du dossier
 `WebAPI/Data`. Le géocodeur suisse est un service externe : il fournit des
 coordonnées, qui sont enregistrées avec l'installation. Il ne constitue pas
-une table.
+une table. Le registre des installations de production d'électricité de l'OFEN
+est lui aussi externe : `FederalInstallationSource` le télécharge au démarrage
+de l'API et le garde en mémoire, sans table ni écriture en base. Seules les
+installations ajoutées par les utilisateurs sont enregistrées.
 
 ## MCD
 

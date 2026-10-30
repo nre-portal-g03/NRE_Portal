@@ -14,6 +14,9 @@ builder.Services.AddHttpClient<EnergyApi>(client =>
 builder.Services.AddHttpClient<InstallationApi>(client =>
     client.BaseAddress = new Uri(builder.Configuration["WebApi:BaseUrl"]
         ?? throw new InvalidOperationException("Configuration manquante : WebApi:BaseUrl.")));
+builder.Services.AddHttpClient<FederalInstallationApi>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["WebApi:BaseUrl"]
+        ?? throw new InvalidOperationException("Configuration manquante : WebApi:BaseUrl.")));
 
 var app = builder.Build();
 
