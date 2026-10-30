@@ -18,14 +18,24 @@ Objectives :
 infrastructure for the industrialisation of software development.
 
 # Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+The solution targets .NET 10. Start both projects (the WebAPI and then BlazorApp)
+with their `https` launch profiles. In Visual Studio, configure both projects as
+startup projects. The Blazor application uses `WebApi:BaseUrl` from
+`BlazorApp/appsettings.Development.json` (currently `https://localhost:7026/`).
+
+The **Ajouter mon installation** button on `/ner` opens the installation form.
+Its address is located through the Swiss [geo.admin.ch search API](https://docs.geo.admin.ch/access-data/search.html).
+The NER page displays saved installations on an interactive Leaflet/OpenStreetMap
+map, so this feature needs an internet connection for address lookup and map tiles.
+For this prototype, installations are stored in
+`%LOCALAPPDATA%/NREPortal/installations.json`. Set `InstallationStorage__Path`
+to use a different file for local testing. The API currently has no user accounts;
+do not use real private addresses in a publicly accessible deployment.
 
 # Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+Run `dotnet build NREProject.slnx` from the repository root. To check the
+installation flow, submit an incomplete form (it must be rejected), then submit
+a valid Swiss address and verify its energy type and location on `/ner`.
 
 # Contribute
 TODO: Explain how other users and developers can contribute to make your code better. 

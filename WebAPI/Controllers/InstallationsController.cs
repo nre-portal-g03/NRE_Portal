@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Mvc;
+using WebAPI.Data;
+using WebAPI.Models;
+
+namespace WebAPI.Controllers;
+
+[ApiController]
+[Route("api/installations")]
+public sealed class InstallationsController(
+    InstallationStore store, SwissAddressGeocoder geocoder, EnergyStore energies) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<Installation>>> GetAll(CancellationToken cancellationToken) =>
+        Ok(await store.GetAllAsync(cancellationToken));
+
+    [HttpPost]
+    public async Task<ActionResult<Installation>> Create(
+        InstallationInput input, CancellationToken cancellationToken)
+    {
+        var energy = energies.Find(input.EnergyTypeId);
+        if (energy is null)
+        {
+            ModelState.AddModelError(nameof(input.EnergyTypeId), "Choisissez une énergie existante.");
+            return ValidationProblem(ModelState);
+        }
+
+        (double Latitude, double Longitude)? location;
+        try
+        {
+            location = await geocoder.FindAsync(input.Street, input.HouseNumber,
+                input.PostalCode, input.Locality, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "Le service de localisation est momentanément indisponible.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "Le service de localisation ne répond pas.");
+        }
+
+        if (location is null)
+        {
+            ModelState.AddModelError(nameof(input.Street),
+                "Adresse introuvable. Vérifiez la rue, le numéro, le NPA et la localité.");
+            return ValidationProblem(ModelState);
+        }
+
+        var installation = new Installation
+        {
+            Street = input.Street.Trim(),
+            HouseNumber = input.HouseNumber.Trim(),
+            PostalCode = input.PostalCode.Trim(),
+            Locality = input.Locality.Trim(),
+            EnergyTypeId = energy.Id,
+            EnergyTypeName = energy.Name,
+            OrientationDegrees = input.OrientationDegrees!.Value,
+            SlopeDegrees = input.SlopeDegrees!.Value,
+            LengthMeters = input.LengthMeters!.Value,
+            WidthMeters = input.WidthMeters!.Value,
+            IntegrationType = energy.Id == "pv" ? input.IntegrationType : null,
+            PvCellType = energy.Id == "pv" ? input.PvCellType : null,
+            Latitude = location.Value.Latitude,
+            Longitude = location.Value.Longitude
+        };
+
+        await store.AddAsync(installation, cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, installation);
+    }
+}

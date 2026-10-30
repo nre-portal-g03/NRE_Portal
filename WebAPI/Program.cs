@@ -7,6 +7,12 @@ builder.Services.AddControllers();
 
 // Données : store en mémoire, à remplacer par le DbContext EF Core.
 builder.Services.AddSingleton<EnergyStore>();
+builder.Services.AddSingleton<InstallationStore>();
+builder.Services.AddHttpClient<SwissAddressGeocoder>(client =>
+{
+    client.BaseAddress = new Uri("https://api3.geo.admin.ch/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();

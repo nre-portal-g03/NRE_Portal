@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @attribute [StreamRendering]
 @inject EnergyApi Api
+@inject InstallationApi InstallationApi
 
 <PageTitle>Nouvelles énergies renouvelables</PageTitle>
 
@@ -47,13 +48,11 @@
 
         <div class="card p-3 shadow-sm text-center">
             <h5 class="text-muted mb-3">Carte des installations</h5>
-            <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted" style="min-height: 380px;">
-                <div>
-                    <p class="fs-1 mb-1">🗺️</p>
-                    <p>Carte géographique du Valais</p>
-                    <small>Marqueurs pour PV, Éolien, Mini-hydraulique et Biogaz</small>
-                </div>
-            </div>
+            @if (installationError is not null)
+            {
+                <div class="alert alert-warning" role="alert">@installationError</div>
+            }
+            <InstallationMap Installations="installations" />
         </div>
     </div>
 </div>
@@ -61,6 +60,8 @@
 @code {
     private List<EnergyType>? energies;
     private string? error;
+    private IReadOnlyList<Installation> installations = [];
+    private string? installationError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,6 +72,15 @@
         catch (Exception ex)
         {
             error = $"WebAPI injoignable : {ex.Message}";
+        }
+
+        try
+        {
+            installations = await InstallationApi.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            installationError = "Les installations enregistrées n'ont pas pu être chargées.";
         }
     }
 }

@@ -11,6 +11,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient<EnergyApi>(client =>
     client.BaseAddress = new Uri(builder.Configuration["WebApi:BaseUrl"]
         ?? throw new InvalidOperationException("Configuration manquante : WebApi:BaseUrl.")));
+builder.Services.AddHttpClient<InstallationApi>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["WebApi:BaseUrl"]
+        ?? throw new InvalidOperationException("Configuration manquante : WebApi:BaseUrl.")));
 
 var app = builder.Build();
 
