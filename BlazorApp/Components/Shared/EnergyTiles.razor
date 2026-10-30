@@ -1,0 +1,24 @@
+@* TÂCHES 10 & 24 : grille de tuiles vers /ner/{id}. ActiveId met en évidence l'énergie courante. *@
+
+<div class="row g-2">
+    @foreach (var energy in Energies)
+    {
+        var isActive = string.Equals(energy.Id, ActiveId, StringComparison.OrdinalIgnoreCase);
+        <div class="col-6">
+            <a href="@($"/ner/{energy.Id}")"
+               class="btn w-100 p-3 text-center d-flex flex-column align-items-center justify-content-center @(isActive ? "btn-primary shadow" : "btn-outline-primary")"
+               style="min-height: 90px;">
+                <span class="fs-4">⚡</span>
+                <span class="small fw-bold mt-1">@energy.Name</span>
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<EnergyType> Energies { get; set; } = [];
+
+    [Parameter]
+    public string? ActiveId { get; set; }
+}
