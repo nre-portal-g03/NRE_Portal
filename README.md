@@ -27,10 +27,32 @@ The **Ajouter mon installation** button on `/ner` opens the installation form.
 Its address is located through the Swiss [geo.admin.ch search API](https://docs.geo.admin.ch/access-data/search.html).
 The NER page displays saved installations on an interactive Leaflet/OpenStreetMap
 map, so this feature needs an internet connection for address lookup and map tiles.
-For this prototype, installations are stored in
-`%LOCALAPPDATA%/NREPortal/installations.json`. Set `InstallationStorage__Path`
-to use a different file for local testing. The API currently has no user accounts;
-do not use real private addresses in a publicly accessible deployment.
+Installations and renewable energy types are stored in the Azure SQL database
+`NRE` on `nre.database.windows.net`. See [the data model](docs/data-model.md).
+The API no longer writes to `%LOCALAPPDATA%/NREPortal/installations.json`.
+
+Configure `ConnectionStrings:NreDatabase` in **WebAPI > Manage User Secrets**
+in Visual Studio. Use the SQL Server login assigned to you; keep the password
+outside Git. The secret has this shape:
+
+```json
+{
+  "ConnectionStrings": {
+    "NreDatabase": "Server=tcp:nre.database.windows.net,1433;Database=NRE;User ID=YOUR_SQL_LOGIN;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=False"
+  }
+}
+```
+
+For another environment, set the `ConnectionStrings__NreDatabase` environment
+variable instead. Apply EF Core migrations with `dotnet ef database update
+--project WebAPI --startup-project WebAPI`. Existing installations can be imported
+once with `dotnet run --project WebAPI -- --import-installations
+"%LOCALAPPDATA%\\NREPortal\\installations.json"` (PowerShell: use
+`"$env:LOCALAPPDATA\\NREPortal\\installations.json"`). The import keeps the JSON
+file and skips rows already present by ID.
+
+The API currently has no user accounts; do not deploy it publicly with real
+private addresses until access control is in place.
 
 # Build and Test
 Run `dotnet build NREProject.slnx` from the repository root. To check the

@@ -17,7 +17,7 @@ public sealed class InstallationsController(
     public async Task<ActionResult<Installation>> Create(
         InstallationInput input, CancellationToken cancellationToken)
     {
-        var energy = energies.Find(input.EnergyTypeId);
+        var energy = await energies.FindAsync(input.EnergyTypeId, cancellationToken);
         if (energy is null)
         {
             ModelState.AddModelError(nameof(input.EnergyTypeId), "Choisissez une énergie existante.");
@@ -55,7 +55,7 @@ public sealed class InstallationsController(
             PostalCode = input.PostalCode.Trim(),
             Locality = input.Locality.Trim(),
             EnergyTypeId = energy.Id,
-            EnergyTypeName = energy.Name,
+            EnergyType = energy,
             OrientationDegrees = input.OrientationDegrees!.Value,
             SlopeDegrees = input.SlopeDegrees!.Value,
             LengthMeters = input.LengthMeters!.Value,

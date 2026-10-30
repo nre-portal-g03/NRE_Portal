@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+
 namespace WebAPI.Models;
 
 public sealed class Installation
@@ -8,7 +11,10 @@ public sealed class Installation
     public string PostalCode { get; init; } = string.Empty;
     public string Locality { get; init; } = string.Empty;
     public string EnergyTypeId { get; init; } = string.Empty;
-    public string EnergyTypeName { get; init; } = string.Empty;
+    [JsonIgnore]
+    public EnergyType? EnergyType { get; set; }
+    [NotMapped]
+    public string EnergyTypeName => EnergyType?.Name ?? string.Empty;
     public double OrientationDegrees { get; init; }
     public double SlopeDegrees { get; init; }
     public double LengthMeters { get; init; }

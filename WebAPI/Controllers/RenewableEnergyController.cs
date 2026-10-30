@@ -10,13 +10,14 @@ namespace WebAPI.Controllers
     {
         // GET: api/renewableenergy
         [HttpGet]
-        public ActionResult<IEnumerable<EnergyType>> GetAll() => Ok(store.GetAll());
+        public async Task<ActionResult<IEnumerable<EnergyType>>> GetAll(CancellationToken cancellationToken) =>
+            Ok(await store.GetAllAsync(cancellationToken));
 
         // GET: api/renewableenergy/{id}
         [HttpGet("{id}")]
-        public ActionResult<EnergyType> GetById(string id)
+        public async Task<ActionResult<EnergyType>> GetById(string id, CancellationToken cancellationToken)
         {
-            var energy = store.Find(id);
+            var energy = await store.FindAsync(id, cancellationToken);
 
             return energy is null ? NotFound() : Ok(energy);
         }
