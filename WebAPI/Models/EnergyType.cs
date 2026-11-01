@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Models
+namespace WebAPI.Models
 {
     public class EnergyType
     {
