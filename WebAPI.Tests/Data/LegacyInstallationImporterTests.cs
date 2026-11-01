@@ -5,6 +5,7 @@ using WebAPI.Models;
 
 namespace WebAPI.Tests.Data;
 
+/// <summary>Vérifie l’import des installations historiques.</summary>
 public sealed class LegacyInstallationImporterTests
 {
     [Fact]

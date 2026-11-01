@@ -7,6 +7,7 @@ using WebAPI.Models;
 
 namespace WebAPI.Tests.Data;
 
+/// <summary>Vérifie le parsing de la source OFEN.</summary>
 public sealed class FederalInstallationSourceTests
 {
     private static readonly IReadOnlyList<EnergyType> Energies =

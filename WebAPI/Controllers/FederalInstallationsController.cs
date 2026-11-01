@@ -7,6 +7,7 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("api/federal-installations")]
+/// <summary>Expose les installations du registre fédéral de l’OFEN.</summary>
 public sealed class FederalInstallationsController(
     FederalInstallationSource source, EnergyStore energies, IMemoryCache cache) : ControllerBase
 {
@@ -14,6 +15,9 @@ public sealed class FederalInstallationsController(
 
     // Téléchargé au premier appel puis gardé en mémoire jusqu'au redémarrage de l'API.
     [HttpGet]
+    /// <summary>Retourne les installations fédérales, mises en cache après le premier appel.</summary>
+    /// <param name="cancellationToken">Jeton d’annulation de la requête HTTP.</param>
+    /// <returns>La liste des installations ou une erreur HTTP adaptée.</returns>
     public async Task<ActionResult<IReadOnlyList<FederalInstallation>>> GetAll(CancellationToken cancellationToken)
     {
         try

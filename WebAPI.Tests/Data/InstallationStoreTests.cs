@@ -4,6 +4,7 @@ using WebAPI.Models;
 
 namespace WebAPI.Tests.Data;
 
+/// <summary>Vérifie l’accès aux installations privées.</summary>
 public sealed class InstallationStoreTests
 {
     [Fact]

@@ -7,6 +7,7 @@ using Moq.Protected;
 
 namespace BlazorApp.Tests.Services;
 
+/// <summary>Vérifie le client HTTP du registre fédéral.</summary>
 public sealed class FederalInstallationApiTests
 {
     [Fact]

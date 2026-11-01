@@ -7,6 +7,7 @@ using Moq.Protected;
 
 namespace BlazorApp.Tests.Services;
 
+/// <summary>Vérifie le client HTTP des types d’énergie.</summary>
 public sealed class EnergyApiTests
 {
     [Fact]

@@ -4,8 +4,14 @@ using WebAPI.Models;
 
 namespace WebAPI.Data;
 
+/// <summary>Importe les installations depuis un fichier JSON historique.</summary>
 public static class LegacyInstallationImporter
 {
+    /// <summary>Importe les nouvelles installations et ignore celles déjà présentes.</summary>
+    /// <param name="db">Contexte de base de données cible.</param>
+    /// <param name="path">Chemin du fichier JSON à importer.</param>
+    /// <param name="cancellationToken">Jeton d’annulation de l’import.</param>
+    /// <returns>Le nombre d’installations importées et déjà présentes.</returns>
     public static async Task<(int Imported, int AlreadyPresent)> ImportAsync(
         NreDbContext db, string path, CancellationToken cancellationToken = default)
     {

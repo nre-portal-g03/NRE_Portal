@@ -5,6 +5,7 @@ using WebAPI.Data;
 
 namespace WebAPI.Tests.Controllers;
 
+/// <summary>Vérifie le contrôleur des types d’énergie.</summary>
 public sealed class RenewableEnergyControllerTests
 {
     [Fact]

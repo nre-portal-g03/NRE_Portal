@@ -7,6 +7,7 @@ using Moq.Protected;
 
 namespace BlazorApp.Tests.Services;
 
+/// <summary>Vérifie le client HTTP des installations privées.</summary>
 public sealed class InstallationApiTests
 {
     [Fact]

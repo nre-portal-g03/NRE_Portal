@@ -4,6 +4,7 @@ using Xunit;
 
 namespace WebAPI.Tests.Data;
 
+/// <summary>Vérifie l’accès aux types d’énergie.</summary>
 public sealed class EnergyStoreTests
 {
     [Fact]

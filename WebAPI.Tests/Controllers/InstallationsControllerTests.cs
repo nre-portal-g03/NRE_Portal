@@ -11,6 +11,7 @@ using WebAPI.Models;
 
 namespace WebAPI.Tests.Controllers;
 
+/// <summary>Vérifie le contrôleur des installations privées.</summary>
 public sealed class InstallationsControllerTests
 {
     [Fact]

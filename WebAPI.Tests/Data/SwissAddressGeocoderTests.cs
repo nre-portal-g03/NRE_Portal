@@ -6,6 +6,7 @@ using WebAPI.Data;
 
 namespace WebAPI.Tests.Data;
 
+/// <summary>Vérifie le client de géocodage suisse.</summary>
 public sealed class SwissAddressGeocoderTests
 {
     [Fact]

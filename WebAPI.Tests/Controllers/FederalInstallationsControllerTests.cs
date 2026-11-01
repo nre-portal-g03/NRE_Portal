@@ -11,6 +11,7 @@ using WebAPI.Data;
 
 namespace WebAPI.Tests.Controllers;
 
+/// <summary>Vérifie le contrôleur des installations fédérales.</summary>
 public sealed class FederalInstallationsControllerTests
 {
     [Fact]

@@ -6,14 +6,22 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("api/installations")]
+/// <summary>Expose les installations privées du portail.</summary>
 public sealed class InstallationsController(
     InstallationStore store, SwissAddressGeocoder geocoder, EnergyStore energies) : ControllerBase
 {
     [HttpGet]
+    /// <summary>Retourne toutes les installations enregistrées.</summary>
+    /// <param name="cancellationToken">Jeton d’annulation de la requête HTTP.</param>
+    /// <returns>La liste des installations.</returns>
     public async Task<ActionResult<IReadOnlyList<Installation>>> GetAll(CancellationToken cancellationToken) =>
         Ok(await store.GetAllAsync(cancellationToken));
 
     [HttpPost]
+    /// <summary>Valide et enregistre une nouvelle installation.</summary>
+    /// <param name="input">Les données saisies par l’utilisateur.</param>
+    /// <param name="cancellationToken">Jeton d’annulation de la requête HTTP.</param>
+    /// <returns>L’installation créée ou le détail de l’erreur.</returns>
     public async Task<ActionResult<Installation>> Create(
         InstallationInput input, CancellationToken cancellationToken)
     {
