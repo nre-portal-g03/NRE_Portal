@@ -1,0 +1,8 @@
+- script: |
+    echo "Current directory:"
+    pwd
+
+    echo "Repository files:"
+    find $(Build.SourcesDirectory) -type f \
+      \( -name "*.csproj" -o -name "*.slnx" -o -name "*.sln" \)
+  displayName: 'Debug project paths'
