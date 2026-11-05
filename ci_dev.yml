@@ -8,52 +8,22 @@ pool:
 
 variables:
   buildConfiguration: Release
-  dotnetVersion: '10.0.x'
+  dotnetVersion: '10.0.'
   solutionRoot: '$(Build.SourcesDirectory)'
 
 stages:
 
-# Diagnostic
+# Tests
 
-- stage: Diagnostic
-  displayName: Repository Diagnostic
-
-  jobs:
-  - job: CheckRepository
-    displayName: Check project paths
-
-    steps:
-    - script: |
-        echo "=================================="
-        echo "REPOSITORY DIAGNOSTIC"
-        echo "=================================="
-
-        echo "Current directory:"
-        pwd
-
-        echo ""
-        echo "Repository root:"
-        echo "$(Build.SourcesDirectory)"
-
-        echo ""
-        echo "Available projects and solutions:"
-
-        find "$(Build.SourcesDirectory)" -type f \
-          \( -name "*.csproj" -o -name "*.slnx" -o -name "*.sln" \)
-
-        echo ""
-        echo "=================================="
-      displayName: Find project files
-
-# Build
-- stage: Build
-  displayName: Build Applications
+- stage: Tests
+  displayName: Run Tests
 
   jobs:
 
-  # Blazor build
-  - job: BuildBlazor
-    displayName: Build Blazor Application
+  # Blazor tests
+
+  - job: BlazorTests
+    displayName: Blazor Tests
 
     steps:
     - task: UseDotNet@2
@@ -63,33 +33,35 @@ stages:
         version: $(dotnetVersion)
 
     - task: DotNetCoreCLI@2
-      displayName: Restore Blazor
+      displayName: Restore Blazor Tests
       inputs:
         command: restore
-        projects: '$(solutionRoot)/BlazorApp/BlazorApp.csproj'
+        projects: '$(solutionRoot)/BlazorApp.Tests/BlazorApp.Tests.csproj'
 
     - task: DotNetCoreCLI@2
-      displayName: Publish Blazor
+      displayName: Run Blazor Tests
       inputs:
-        command: publish
-        publishWebProjects: false
-        projects: '$(solutionRoot)/BlazorApp/BlazorApp.csproj'
+        command: test
+        projects: '$(solutionRoot)/BlazorApp.Tests/BlazorApp.Tests.csproj'
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
-          --output $(Build.ArtifactStagingDirectory)/BlazorApp
-        zipAfterPublish: true
+          --logger trx
+          --results-directory $(Agent.TempDirectory)/BlazorTests
 
-    - task: PublishBuildArtifacts@1
-      displayName: Publish Blazor Artifact
+    - task: PublishTestResults@2
+      displayName: Publish Blazor Test Results
+      condition: succeededOrFailed()
       inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)/BlazorApp'
-        ArtifactName: BlazorApp
-        publishLocation: Container
+        testResultsFormat: VSTest
+        testResultsFiles: '**/*.trx'
+        searchFolder: '$(Agent.TempDirectory)/BlazorTests'
+        testRunTitle: Blazor Tests
+        failTaskOnFailedTests: true
 
-  # WebAPI build
-  - job: BuildWebAPI
-    displayName: Build WebAPI Application
+  # WebAPI tests
+  - job: WebAPITests
+    displayName: WebAPI Tests
 
     steps:
     - task: UseDotNet@2
@@ -99,26 +71,28 @@ stages:
         version: $(dotnetVersion)
 
     - task: DotNetCoreCLI@2
-      displayName: Restore WebAPI
+      displayName: Restore WebAPI Tests
       inputs:
         command: restore
-        projects: '$(solutionRoot)/WebAPI/WebAPI.csproj'
+        projects: '$(solutionRoot)/WebAPI.Tests/WebAPI.Tests.csproj'
 
     - task: DotNetCoreCLI@2
-      displayName: Publish WebAPI
+      displayName: Run WebAPI Tests
       inputs:
-        command: publish
-        publishWebProjects: false
-        projects: '$(solutionRoot)/WebAPI/WebAPI.csproj'
+        command: test
+        projects: '$(solutionRoot)/WebAPI.Tests/WebAPI.Tests.csproj'
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
-          --output $(Build.ArtifactStagingDirectory)/WebAPI
-        zipAfterPublish: true
+          --logger trx
+          --results-directory $(Agent.TempDirectory)/WebAPITests
 
-    - task: PublishBuildArtifacts@1
-      displayName: Publish WebAPI Artifact
+    - task: PublishTestResults@2
+      displayName: Publish WebAPI Test Results
+      condition: succeededOrFailed()
       inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)/WebAPI'
-        ArtifactName: WebAPI
-        publishLocation: Container
+        testResultsFormat: VSTest
+        testResultsFiles: '**/*.trx'
+        searchFolder: '$(Agent.TempDirectory)/WebAPITests'
+        testRunTitle: WebAPI Tests
+        failTaskOnFailedTests: true
