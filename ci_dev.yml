@@ -49,6 +49,8 @@ stages:
 
 - stage: Tests
   displayName: Run Tests
+  dependsOn: Diagnostic
+  condition: succeeded()
 
   jobs:
 
@@ -109,6 +111,8 @@ stages:
 # Build
 - stage: Build
   displayName: Build Applications
+  dependsOn: Tests
+  condition: succeeded()
 
   jobs:
 
