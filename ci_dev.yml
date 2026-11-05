@@ -45,18 +45,7 @@ stages:
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
-          --logger trx
-          --results-directory $(Agent.TempDirectory)/BlazorTests
-
-    - task: PublishTestResults@2
-      displayName: Publish Blazor Test Results
-      condition: succeededOrFailed()
-      inputs:
-        testResultsFormat: VSTest
-        testResultsFiles: '**/*.trx'
-        searchFolder: '$(Agent.TempDirectory)/BlazorTests'
-        testRunTitle: Blazor Tests
-        failTaskOnFailedTests: true
+        publishTestResults: true
 
   # WebAPI Tests
   - job: WebAPITests
@@ -83,15 +72,4 @@ stages:
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
-          --logger trx
-          --results-directory $(Agent.TempDirectory)/WebAPITests
-
-    - task: PublishTestResults@2
-      displayName: Publish WebAPI Test Results
-      condition: succeededOrFailed()
-      inputs:
-        testResultsFormat: VSTest
-        testResultsFiles: '**/*.trx'
-        searchFolder: '$(Agent.TempDirectory)/WebAPITests'
-        testRunTitle: WebAPI Tests
-        failTaskOnFailedTests: true
+        publishTestResults: true
