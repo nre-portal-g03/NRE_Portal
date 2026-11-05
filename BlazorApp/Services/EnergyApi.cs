@@ -5,14 +5,20 @@ namespace BlazorApp.Services
 {
     // Seul point d'accès à la WebAPI : les pages ne manipulent plus d'URL ni de JSON.
     // La BaseAddress est injectée par Program.cs.
+    /// <summary>Client HTTP d’accès aux types d’énergie de la WebAPI.</summary>
     public class EnergyApi(HttpClient http)
     {
         private const string Route = "api/renewableenergy";
 
+        /// <summary>Récupère tous les types d’énergie.</summary>
+        /// <returns>Les types d’énergie retournés par l’API, ou une liste vide.</returns>
         public async Task<List<EnergyType>> GetAllAsync() =>
             await http.GetFromJsonAsync<List<EnergyType>>(Route) ?? [];
 
         // null = énergie inexistante (404). Une WebAPI injoignable lève, elle, une exception.
+        /// <summary>Récupère un type d’énergie par identifiant.</summary>
+        /// <param name="id">Identifiant à rechercher.</param>
+        /// <returns>Le type trouvé, ou <see langword="null"/> si l’API renvoie 404.</returns>
         public async Task<EnergyType?> GetAsync(string id)
         {
             var response = await http.GetAsync($"{Route}/{Uri.EscapeDataString(id)}");

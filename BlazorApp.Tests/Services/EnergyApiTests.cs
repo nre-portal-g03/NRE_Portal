@@ -1,0 +1,105 @@
+using System.Net;
+using System.Net.Http.Json;
+using BlazorApp.Models;
+using BlazorApp.Services;
+using Moq;
+using Moq.Protected;
+
+namespace BlazorApp.Tests.Services;
+
+/// <summary>Vérifie le client HTTP des types d’énergie.</summary>
+public sealed class EnergyApiTests
+{
+    [Fact]
+    public async Task GetAllAsync_ReturnsEnergiesFromApi()
+    {
+        var expected = new List<EnergyType>
+        {
+            new() { Id = "solar", Name = "Solaire" },
+            new() { Id = "wind", Name = "Éolien" }
+        };
+        using var http = CreateHttpClient(HttpStatusCode.OK, expected, "api/renewableenergy");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetAllAsync();
+
+        Assert.Equal(expected.Select(energy => energy.Id), result.Select(energy => energy.Id));
+        Assert.Equal(expected.Select(energy => energy.Name), result.Select(energy => energy.Name));
+    }
+
+    [Fact]
+    public async Task GetAllAsync_WhenApiReturnsNull_ReturnsEmptyList()
+    {
+        using var http = CreateHttpClient(HttpStatusCode.OK, (object?)null, "api/renewableenergy");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetAllAsync();
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetAsync_ReturnsEnergyWhenApiReturnsSuccess()
+    {
+        var expected = new EnergyType { Id = "solar", Name = "Solaire" };
+        using var http = CreateHttpClient(HttpStatusCode.OK, expected, "api/renewableenergy/my%20energy");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetAsync("my energy");
+
+        Assert.NotNull(result);
+        Assert.Equal(expected.Id, result.Id);
+        Assert.Equal(expected.Name, result.Name);
+    }
+
+    [Fact]
+    public async Task GetAsync_WhenApiReturnsFailure_ReturnsNull()
+    {
+        using var http = CreateHttpClient(HttpStatusCode.NotFound, (object?)null, "api/renewableenergy/missing");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetAsync("missing");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetAsync_WhenSuccessfulResponseContainsNoEnergy_ReturnsNull()
+    {
+        using var http = CreateHttpClient(HttpStatusCode.OK, (object?)null, "api/renewableenergy/empty");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetAsync("empty");
+
+        Assert.Null(result);
+    }
+
+    private static HttpClient CreateHttpClient(HttpStatusCode statusCode, object? content, string expectedPath)
+    {
+        var handler = new Mock<HttpMessageHandler>(MockBehavior.Loose);
+        handler
+            .Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.Is<HttpRequestMessage>(request =>
+                request.Method == HttpMethod.Get && request.RequestUri!.PathAndQuery == $"/{expectedPath}"),
+                ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(() =>
+            {
+                var response = new HttpResponseMessage(statusCode);
+                if (content is not null)
+                {
+                    response.Content = JsonContent.Create(content);
+                }
+                else if ((int)statusCode is >= 200 and < 300)
+                {
+                    response.Content = new StringContent("null", System.Text.Encoding.UTF8, "application/json");
+                }
+
+                return response;
+            });
+
+        return new HttpClient(handler.Object)
+        {
+            BaseAddress = new Uri("https://localhost/")
+        };
+    }
+}

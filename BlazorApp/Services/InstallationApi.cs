@@ -3,13 +3,20 @@ using BlazorApp.Models;
 
 namespace BlazorApp.Services;
 
+/// <summary>Client HTTP d’accès aux installations privées de la WebAPI.</summary>
 public sealed class InstallationApi(HttpClient http)
 {
     private const string Route = "api/installations";
 
+    /// <summary>Récupère les installations privées.</summary>
+    /// <returns>Les installations retournées par l’API, ou une liste vide.</returns>
     public async Task<List<Installation>> GetAllAsync() =>
         await http.GetFromJsonAsync<List<Installation>>(Route) ?? [];
 
+    /// <summary>Crée une installation à partir des données du formulaire.</summary>
+    /// <param name="draft">Données de l’installation à envoyer.</param>
+    /// <returns>L’installation créée.</returns>
+    /// <exception cref="InvalidOperationException">Si l’API refuse la création ou renvoie une réponse vide.</exception>
     public async Task<Installation> CreateAsync(InstallationDraft draft)
     {
         using var response = await http.PostAsJsonAsync(Route, draft);

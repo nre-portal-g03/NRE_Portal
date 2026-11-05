@@ -3,11 +3,16 @@ using WebAPI.Models;
 
 namespace WebAPI.Data;
 
+/// <summary>Contexte Entity Framework Core de l’application NRE.</summary>
 public sealed class NreDbContext(DbContextOptions<NreDbContext> options) : DbContext(options)
 {
+    /// <summary>Types d’énergie disponibles.</summary>
     public DbSet<EnergyType> EnergyTypes => Set<EnergyType>();
+    /// <summary>Installations privées enregistrées.</summary>
     public DbSet<Installation> Installations => Set<Installation>();
 
+    /// <summary>Configure le modèle, ses contraintes et ses données initiales.</summary>
+    /// <param name="modelBuilder">Constructeur du modèle EF Core.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<EnergyType>(energy =>

@@ -5,6 +5,7 @@ using WebAPI.Models;
 namespace WebAPI.Data;
 
 // Registre des installations de production d'électricité de l'OFEN (opendata.swiss).
+/// <summary>Télécharge et transforme le registre des installations de l’OFEN.</summary>
 public sealed class FederalInstallationSource(HttpClient http)
 {
     private const string ArchivePath =
@@ -21,6 +22,10 @@ public sealed class FederalInstallationSource(HttpClient http)
         ["subcat_4"] = "biogaz"
     };
 
+    /// <summary>Télécharge l’archive OFEN et extrait les installations valides du Valais.</summary>
+    /// <param name="energies">Types d’énergie utilisés pour enrichir les résultats.</param>
+    /// <param name="cancellationToken">Jeton d’annulation de l’opération.</param>
+    /// <returns>Les installations fédérales transformées en coordonnées WGS84.</returns>
     public async Task<IReadOnlyList<FederalInstallation>> DownloadAsync(
         IReadOnlyList<EnergyType> energies, CancellationToken cancellationToken = default)
     {

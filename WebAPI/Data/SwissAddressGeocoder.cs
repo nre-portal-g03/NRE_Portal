@@ -5,8 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace WebAPI.Data;
 
+/// <summary>Interroge le service de géocodage d’adresses de swisstopo.</summary>
 public sealed class SwissAddressGeocoder(HttpClient http)
 {
+    /// <summary>Recherche les coordonnées correspondant à une adresse suisse.</summary>
+    /// <param name="street">Nom de la rue.</param>
+    /// <param name="houseNumber">Numéro de bâtiment.</param>
+    /// <param name="postalCode">Code postal.</param>
+    /// <param name="locality">Localité.</param>
+    /// <param name="cancellationToken">Jeton d’annulation de l’appel HTTP.</param>
+    /// <returns>Les coordonnées latitude/longitude, ou <see langword="null"/> si aucune adresse ne correspond.</returns>
     public async Task<(double Latitude, double Longitude)?> FindAsync(
         string street, string houseNumber, string postalCode, string locality,
         CancellationToken cancellationToken = default)
