@@ -1,3 +1,4 @@
+
 trigger:
   branches:
     include:
@@ -13,15 +14,13 @@ variables:
 
 stages:
 
-# Tests
-
+# TESTS
 - stage: Tests
   displayName: Run Tests
 
   jobs:
 
-  # Blazor tests
-
+  # Blazor Tests
   - job: BlazorTests
     displayName: Blazor Tests
 
@@ -30,7 +29,7 @@ stages:
       displayName: Install .NET 10 SDK
       inputs:
         packageType: sdk
-        version: $(dotnetVersion)
+        version: '$(dotnetVersion)'
 
     - task: DotNetCoreCLI@2
       displayName: Restore Blazor Tests
@@ -59,7 +58,7 @@ stages:
         testRunTitle: Blazor Tests
         failTaskOnFailedTests: true
 
-  # WebAPI tests
+  # WebAPI Tests
   - job: WebAPITests
     displayName: WebAPI Tests
 
@@ -68,7 +67,7 @@ stages:
       displayName: Install .NET 10 SDK
       inputs:
         packageType: sdk
-        version: $(dotnetVersion)
+        version: '$(dotnetVersion)'
 
     - task: DotNetCoreCLI@2
       displayName: Restore WebAPI Tests
