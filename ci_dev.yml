@@ -8,7 +8,7 @@ pool:
 
 variables:
   buildConfiguration: Release
-  dotnetVersion: '10.0.'
+  dotnetVersion: '10.0.x'
   solutionRoot: '$(Build.SourcesDirectory)'
 
 stages:
