@@ -1,0 +1,166 @@
+
+trigger:
+  branches:
+    include:
+      - dev
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  dotnetVersion: '10.0.x'
+
+stages:
+
+# Tests
+
+- stage: Tests
+  displayName: Tests
+
+  jobs:
+
+  - job: BlazorTests
+    displayName: Blazor Tests
+    steps:
+
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: BlazorApp.Tests/BlazorApp.Tests.csproj
+
+    - task: DotNetCoreCLI@2
+      displayName: Run tests
+      inputs:
+        command: test
+        projects: BlazorApp.Tests/BlazorApp.Tests.csproj
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --logger trx
+          --results-directory $(Agent.TempDirectory)/BlazorTests
+
+    - task: PublishTestResults@2
+      condition: succeededOrFailed()
+      inputs:
+        testResultsFormat: VSTest
+        testResultsFiles: '**/*.trx'
+        searchFolder: $(Agent.TempDirectory)/BlazorTests
+        testRunTitle: Blazor Tests
+
+  - job: WebAPITests
+    displayName: WebAPI Tests
+    steps:
+
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: WebAPI.Tests/WebAPI.Tests.csproj
+
+    - task: DotNetCoreCLI@2
+      displayName: Run tests
+      inputs:
+        command: test
+        projects: WebAPI.Tests/WebAPI.Tests.csproj
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --logger trx
+          --results-directory $(Agent.TempDirectory)/WebAPITests
+
+    - task: PublishTestResults@2
+      condition: succeededOrFailed()
+      inputs:
+        testResultsFormat: VSTest
+        testResultsFiles: '**/*.trx'
+        searchFolder: $(Agent.TempDirectory)/WebAPITests
+        testRunTitle: WebAPI Tests
+
+# Build
+
+- stage: Build
+  displayName: Build Applications
+  dependsOn: Tests
+  condition: succeeded()
+
+  jobs:
+
+  - job: BuildBlazor
+    displayName: Build Blazor
+    steps:
+
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: BlazorApp/BlazorApp.csproj
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish Blazor
+      inputs:
+        command: publish
+        publishWebProjects: false
+        projects: BlazorApp/BlazorApp.csproj
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --output $(Build.ArtifactStagingDirectory)/BlazorApp
+        zipAfterPublish: true
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish Blazor Artifact
+      inputs:
+        PathtoPublish: $(Build.ArtifactStagingDirectory)/BlazorApp
+        ArtifactName: BlazorApp
+        publishLocation: Container
+
+  - job: BuildWebAPI
+    displayName: Build WebAPI
+    steps:
+
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: WebAPI/WebAPI.csproj
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish WebAPI
+      inputs:
+        command: publish
+        publishWebProjects: false
+        projects: WebAPI/WebAPI.csproj
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --output $(Build.ArtifactStagingDirectory)/WebAPI
+        zipAfterPublish: true
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish WebAPI Artifact
+      inputs:
+        PathtoPublish: $(Build.ArtifactStagingDirectory)/WebAPI
+        ArtifactName: WebAPI
+        publishLocation: Container
