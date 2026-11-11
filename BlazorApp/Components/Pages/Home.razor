@@ -23,7 +23,7 @@ else
         <div class="col-lg-6">
             <section class="card p-4 shadow-sm" aria-labelledby="production-title">
                 <h2 id="production-title" class="h4">Production [kWh]</h2>
-                <p class="display-6 fw-bold text-primary mb-0">@summary.ProductionKwh.ToString("N0") kWh</p>
+                <p class="display-6 fw-bold text-primary mb-0">@LatestHistory.ProductionKwh.ToString("N0") kWh</p>
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
@@ -36,7 +36,7 @@ else
         <div class="col-lg-6">
             <section class="card p-4 shadow-sm" aria-labelledby="power-title">
                 <h2 id="power-title" class="h4">Puissance [kW]</h2>
-                <p class="display-6 fw-bold text-success mb-0">@summary.PowerKw.ToString("N0") kW</p>
+                <p class="display-6 fw-bold text-success mb-0">@LatestHistory.PowerKw.ToString("N0") kW</p>
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance sur une année en kW">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
@@ -88,6 +88,7 @@ else
     private string PowerCurvePoints => BuildCurvePoints(history?.Select(item => item.PowerKw) ?? []);
     private string HistoryStartLabel => history?.FirstOrDefault()?.Year.ToString() ?? string.Empty;
     private string HistoryEndLabel => history?.LastOrDefault()?.Year.ToString() ?? string.Empty;
+    private AnnualEnergySummary LatestHistory => history?.LastOrDefault() ?? summary!;
 
     private static string BuildCurvePoints(IEnumerable<double> values)
     {
