@@ -10,6 +10,7 @@ var connectionString = builder.Configuration.GetConnectionString("NreDatabase")
     ?? throw new InvalidOperationException("Configurez ConnectionStrings:NreDatabase dans les secrets utilisateur de WebAPI ou une variable d'environnement.");
 builder.Services.AddDbContext<NreDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<EnergyStore>();
+builder.Services.AddScoped<IAnnualEnergySummaryStore, AnnualEnergySummaryStore>();
 builder.Services.AddScoped<InstallationStore>();
 builder.Services.AddHttpClient<SwissAddressGeocoder>(client =>
 {
