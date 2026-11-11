@@ -1,4 +1,5 @@
 @page "/"
+@using System.Globalization
 @rendermode InteractiveServer
 @inject EnergyApi Api
 
@@ -49,6 +50,7 @@ else
 
     <section class="card p-4 shadow-sm" aria-labelledby="distribution-title">
         <h2 id="distribution-title" class="h4">Distribution des énergies renouvelables</h2>
+        <div class="rounded-circle mx-auto my-3" style="@DistributionStyle" role="img" aria-label="Répartition des énergies renouvelables"></div>
     </section>
 }
 
@@ -69,6 +71,28 @@ else
     private AnnualEnergySummary? summary;
     private List<EnergyType>? energies;
     private string? error;
+
+    private string DistributionStyle
+    {
+        get
+        {
+            var items = energies ?? [];
+            var total = items.Sum(energy => energy.SharePercentage);
+            var position = 0d;
+            var segments = items.Select((energy, index) =>
+            {
+                var start = position;
+                position += energy.SharePercentage / total * 100;
+                return $"{DistributionColors[index % DistributionColors.Length]} {start.ToString("0.##", CultureInfo.InvariantCulture)}% {position.ToString("0.##", CultureInfo.InvariantCulture)}%";
+            });
+
+            return total > 0
+                ? $"width: 220px; height: 220px; background: conic-gradient({string.Join(", ", segments)});"
+                : "width: 220px; height: 220px; background: #e9ecef;";
+        }
+    }
+
+    private static readonly string[] DistributionColors = ["#4e79a7", "#f28e2c", "#59a14f", "#e15759"];
 
     protected override async Task OnInitializedAsync()
     {
