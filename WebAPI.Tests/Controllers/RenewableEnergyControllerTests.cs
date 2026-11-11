@@ -61,7 +61,7 @@ public sealed class RenewableEnergyControllerTests
         var summaries = new Mock<IAnnualEnergySummaryStore>();
         summaries.Setup(store => store.GetAsync(2026, It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
-        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object);
+        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object, CreateProductionSource());
 
         var result = await controller.GetSummary(2026, CancellationToken.None);
 
@@ -74,7 +74,7 @@ public sealed class RenewableEnergyControllerTests
     {
         await using var db = CreateDbContext();
         var summaries = new Mock<IAnnualEnergySummaryStore>();
-        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object);
+        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object, CreateProductionSource());
 
         var result = await controller.GetSummary(0, CancellationToken.None);
 
@@ -83,7 +83,13 @@ public sealed class RenewableEnergyControllerTests
     }
 
     private static RenewableEnergyController CreateController(NreDbContext db) =>
-        new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>());
+        new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource());
+
+    private static SwissgridProductionSource CreateProductionSource() =>
+        new(new HttpClient(new Mock<HttpMessageHandler>().Object)
+        {
+            BaseAddress = new Uri("https://localhost/")
+        });
 
     private static NreDbContext CreateDbContext()
     {
