@@ -40,7 +40,7 @@ else
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance sur une année en kW">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
-                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
+                    <polyline points="@PowerCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
                     <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
                     <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
                 </svg>
@@ -85,6 +85,7 @@ else
     private string? error;
 
     private string ProductionCurvePoints => BuildCurvePoints(history?.Select(item => item.ProductionKwh) ?? []);
+    private string PowerCurvePoints => BuildCurvePoints(history?.Select(item => item.PowerKw) ?? []);
 
     private static string BuildCurvePoints(IEnumerable<double> values)
     {
