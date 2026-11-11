@@ -27,9 +27,12 @@ else
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
+                    @for (var index = 0; index < history!.Count; index++)
+                    {
+                        var x = ChartX(index, history.Count);
+                        <g transform="translate(@x 108)" text-anchor="middle" font-size="10"><text>@history[index].Year</text></g>
+                    }
                     <polyline points="@ProductionCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@HistoryStartLabel</text>
-                    <text x="470" y="108">@HistoryEndLabel</text>
                 </svg>
             </section>
         </div>
@@ -41,8 +44,11 @@ else
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
                     <polyline points="@PowerCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@HistoryStartLabel</text>
-                    <text x="470" y="108">@HistoryEndLabel</text>
+                    @for (var index = 0; index < history!.Count; index++)
+                    {
+                        var x = ChartX(index, history.Count);
+                        <g transform="translate(@x 108)" text-anchor="middle" font-size="10"><text>@history[index].Year</text></g>
+                    }
                 </svg>
             </section>
         </div>
@@ -89,6 +95,14 @@ else
     private string HistoryStartLabel => history?.FirstOrDefault()?.Year.ToString() ?? string.Empty;
     private string HistoryEndLabel => history?.LastOrDefault()?.Year.ToString() ?? string.Empty;
     private AnnualEnergySummary LatestHistory => history?.LastOrDefault() ?? summary!;
+    private double ProductionMinimum => history?.Min(item => item.ProductionKwh) ?? 0;
+    private double ProductionMaximum => history?.Max(item => item.ProductionKwh) ?? 0;
+
+    private static double ChartX(int index, int count) =>
+        72 + index * 456d / Math.Max(count - 1, 1);
+
+    private static string ChartCoordinate(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
 
     private static string BuildCurvePoints(IEnumerable<double> values)
     {
@@ -105,7 +119,7 @@ else
         return string.Join(" ", points.Select((value, index) =>
         {
             var x = 72 + index * 456d / divisor;
-            var y = range == 0 ? 60 : 90 - (value - minimum) / range * 55;
+            var y = range == 0 ? 60 : 85 - (value - minimum) / range * 50;
             return $"{x.ToString("0.##", CultureInfo.InvariantCulture)},{y.ToString("0.##", CultureInfo.InvariantCulture)}";
         }));
     }
