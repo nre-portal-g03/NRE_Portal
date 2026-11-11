@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using WebAPI.Controllers;
 using WebAPI.Data;
+using WebAPI.Models;
 
 namespace WebAPI.Tests.Controllers;
 
@@ -12,7 +14,7 @@ public sealed class RenewableEnergyControllerTests
     public async Task GetAll_ReturnsOkWithSeededEnergies()
     {
         await using var db = CreateDbContext();
-        var controller = new RenewableEnergyController(new EnergyStore(db));
+        var controller = CreateController(db);
 
         var result = await controller.GetAll(CancellationToken.None);
 
@@ -26,7 +28,7 @@ public sealed class RenewableEnergyControllerTests
     public async Task GetById_WhenEnergyExists_ReturnsOkWithEnergy()
     {
         await using var db = CreateDbContext();
-        var controller = new RenewableEnergyController(new EnergyStore(db));
+        var controller = CreateController(db);
 
         var result = await controller.GetById("PV", CancellationToken.None);
 
@@ -39,12 +41,49 @@ public sealed class RenewableEnergyControllerTests
     public async Task GetById_WhenEnergyDoesNotExist_ReturnsNotFound()
     {
         await using var db = CreateDbContext();
-        var controller = new RenewableEnergyController(new EnergyStore(db));
+        var controller = CreateController(db);
 
         var result = await controller.GetById("unknown", CancellationToken.None);
 
         Assert.IsType<NotFoundResult>(result.Result);
     }
+
+    [Fact]
+    public async Task GetSummary_ReturnsRequestedYearAndIndicators()
+    {
+        await using var db = CreateDbContext();
+        var expected = new AnnualEnergySummary
+        {
+            Year = 2026,
+            ProductionKwh = 100,
+            PowerKw = 25
+        };
+        var summaries = new Mock<IAnnualEnergySummaryStore>();
+        summaries.Setup(store => store.GetAsync(2026, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
+        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object);
+
+        var result = await controller.GetSummary(2026, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(expected, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetSummary_WhenYearIsInvalid_ReturnsBadRequest()
+    {
+        await using var db = CreateDbContext();
+        var summaries = new Mock<IAnnualEnergySummaryStore>();
+        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object);
+
+        var result = await controller.GetSummary(0, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        summaries.Verify(store => store.GetAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static RenewableEnergyController CreateController(NreDbContext db) =>
+        new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>());
 
     private static NreDbContext CreateDbContext()
     {
