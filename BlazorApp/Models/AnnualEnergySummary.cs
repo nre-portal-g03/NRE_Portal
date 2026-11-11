@@ -1,0 +1,20 @@
+namespace BlazorApp.Models;
+
+/// <summary>Résumé des indicateurs énergétiques sur une année civile.</summary>
+public sealed class AnnualEnergySummary
+{
+    /// <summary>Année civile concernée.</summary>
+    public int Year { get; set; }
+
+    /// <summary>Premier jour de la période.</summary>
+    public DateOnly StartDate { get; set; }
+
+    /// <summary>Dernier jour de la période.</summary>
+    public DateOnly EndDate { get; set; }
+
+    /// <summary>Production totale sur la période, en kWh.</summary>
+    public double ProductionKwh { get; set; }
+
+    /// <summary>Puissance installée de référence, en kW.</summary>
+    public double PowerKw { get; set; }
+}

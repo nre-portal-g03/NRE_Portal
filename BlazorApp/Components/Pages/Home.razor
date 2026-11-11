@@ -1,9 +1,69 @@
 @page "/"
+@using System.Globalization
+@rendermode InteractiveServer
+@inject EnergyApi Api
 
 <PageTitle>Accueil</PageTitle>
 
 <h1 class="mb-1">Nouvelles énergies renouvelables</h1>
 <p class="text-muted mb-4">Suivi de la production des nouvelles ER en Valais.</p>
+
+@if (error is not null)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+else if (summary is null)
+{
+    <LoadingSpinner Message="Chargement des indicateurs..." />
+}
+else
+{
+    <p class="text-muted">Période : @summary.StartDate.ToString("dd.MM.yyyy") – @summary.EndDate.ToString("dd.MM.yyyy")</p>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <section class="card p-4 shadow-sm" aria-labelledby="production-title">
+                <h2 id="production-title" class="h4">Production [kWh]</h2>
+                <p class="display-6 fw-bold text-primary mb-0">@summary.ProductionKwh.ToString("N0") kWh</p>
+                <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
+                    <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
+                    <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
+                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
+                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
+                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                </svg>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="card p-4 shadow-sm" aria-labelledby="power-title">
+                <h2 id="power-title" class="h4">Puissance [kW]</h2>
+                <p class="display-6 fw-bold text-success mb-0">@summary.PowerKw.ToString("N0") kW</p>
+                <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance sur une année en kW">
+                    <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
+                    <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
+                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
+                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
+                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                </svg>
+            </section>
+        </div>
+    </div>
+
+    <section class="card p-4 shadow-sm" aria-labelledby="distribution-title">
+        <h2 id="distribution-title" class="h4">Distribution des énergies renouvelables</h2>
+        <div class="rounded-circle mx-auto my-3" style="@DistributionStyle" role="img" aria-label="Répartition des énergies renouvelables"></div>
+        <ul class="list-unstyled mb-0">
+            @for (var index = 0; index < (energies?.Count ?? 0); index++)
+            {
+                var energy = energies![index];
+                <li class="d-flex align-items-center gap-2 mb-2">
+                    <span class="rounded-circle" style="width: 12px; height: 12px; background: @DistributionColors[index % DistributionColors.Length];"></span>
+                    <span>@energy.Name</span>
+                    <strong>@energy.SharePercentage.ToString("N1") %</strong>
+                </li>
+            }
+        </ul>
+    </section>
+}
 
 <div class="row g-4">
     @foreach (var link in Links)
@@ -19,6 +79,45 @@
 </div>
 
 @code {
+    private AnnualEnergySummary? summary;
+    private List<EnergyType>? energies;
+    private string? error;
+
+    private string DistributionStyle
+    {
+        get
+        {
+            var items = energies ?? [];
+            var total = items.Sum(energy => energy.SharePercentage);
+            var position = 0d;
+            var segments = items.Select((energy, index) =>
+            {
+                var start = position;
+                position += energy.SharePercentage / total * 100;
+                return $"{DistributionColors[index % DistributionColors.Length]} {start.ToString("0.##", CultureInfo.InvariantCulture)}% {position.ToString("0.##", CultureInfo.InvariantCulture)}%";
+            });
+
+            return total > 0
+                ? $"width: 220px; height: 220px; background: conic-gradient({string.Join(", ", segments)});"
+                : "width: 220px; height: 220px; background: #e9ecef;";
+        }
+    }
+
+    private static readonly string[] DistributionColors = ["#4e79a7", "#f28e2c", "#59a14f", "#e15759"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
+            energies = await Api.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            error = $"WebAPI injoignable : {ex.Message}";
+        }
+    }
+
     private record PageLink(string Href, string Icon, string Title, string Description);
 
     // Point d'entrée vers les pages de l'application. Les pages techniques
