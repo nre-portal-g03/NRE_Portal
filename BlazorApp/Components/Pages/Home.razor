@@ -136,8 +136,8 @@ else
     {
         try
         {
-            summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
             history = await Api.GetHistoryAsync();
+            summary = history.LastOrDefault();
             energies = await Api.GetAllAsync();
         }
         catch (Exception ex)
