@@ -28,8 +28,8 @@ else
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
                     <polyline points="@ProductionCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
-                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                    <text x="48" y="108">@HistoryStartLabel</text>
+                    <text x="470" y="108">@HistoryEndLabel</text>
                 </svg>
             </section>
         </div>
@@ -41,8 +41,8 @@ else
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
                     <polyline points="@PowerCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
-                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                    <text x="48" y="108">@HistoryStartLabel</text>
+                    <text x="470" y="108">@HistoryEndLabel</text>
                 </svg>
             </section>
         </div>
@@ -86,6 +86,8 @@ else
 
     private string ProductionCurvePoints => BuildCurvePoints(history?.Select(item => item.ProductionKwh) ?? []);
     private string PowerCurvePoints => BuildCurvePoints(history?.Select(item => item.PowerKw) ?? []);
+    private string HistoryStartLabel => history?.FirstOrDefault()?.Year.ToString() ?? string.Empty;
+    private string HistoryEndLabel => history?.LastOrDefault()?.Year.ToString() ?? string.Empty;
 
     private static string BuildCurvePoints(IEnumerable<double> values)
     {
