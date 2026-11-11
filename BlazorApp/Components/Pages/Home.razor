@@ -27,7 +27,7 @@ else
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
-                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
+                    <polyline points="@ProductionCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
                     <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
                     <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
                 </svg>
@@ -83,6 +83,28 @@ else
     private List<AnnualEnergySummary>? history;
     private List<EnergyType>? energies;
     private string? error;
+
+    private string ProductionCurvePoints => BuildCurvePoints(history?.Select(item => item.ProductionKwh) ?? []);
+
+    private static string BuildCurvePoints(IEnumerable<double> values)
+    {
+        var points = values.ToList();
+        if (points.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var minimum = points.Min();
+        var range = points.Max() - minimum;
+        var divisor = Math.Max(points.Count - 1, 1);
+
+        return string.Join(" ", points.Select((value, index) =>
+        {
+            var x = 72 + index * 456d / divisor;
+            var y = range == 0 ? 60 : 90 - (value - minimum) / range * 55;
+            return $"{x.ToString("0.##", CultureInfo.InvariantCulture)},{y.ToString("0.##", CultureInfo.InvariantCulture)}";
+        }));
+    }
 
     private string DistributionStyle
     {
