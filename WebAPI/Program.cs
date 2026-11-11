@@ -23,6 +23,11 @@ builder.Services.AddHttpClient<FederalInstallationSource>(client =>
     client.BaseAddress = new Uri("https://data.geo.admin.ch/");
     client.Timeout = TimeSpan.FromSeconds(60);
 });
+builder.Services.AddHttpClient<SwissgridProductionSource>(client =>
+{
+    client.BaseAddress = new Uri("https://www.bfe-ogd.ch/");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
