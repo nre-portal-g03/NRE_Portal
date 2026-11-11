@@ -5,7 +5,7 @@ namespace WebAPI.Data;
 /// <summary>Calcule les indicateurs énergétiques sur une année civile.</summary>
 public sealed class AnnualEnergySummaryStore(
     EnergyStore energies,
-    FederalInstallationSource federalInstallations)
+    FederalInstallationSource federalInstallations) : IAnnualEnergySummaryStore
 {
     /// <summary>Retourne la production annuelle et la puissance installée de référence.</summary>
     public async Task<AnnualEnergySummary> GetAsync(
