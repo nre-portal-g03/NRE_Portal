@@ -9,11 +9,17 @@ namespace BlazorApp.Services
     public class EnergyApi(HttpClient http)
     {
         private const string Route = "api/renewableenergy";
+        private const string SummaryRoute = $"{Route}/summary";
 
         /// <summary>Récupère tous les types d’énergie.</summary>
         /// <returns>Les types d’énergie retournés par l’API, ou une liste vide.</returns>
         public async Task<List<EnergyType>> GetAllAsync() =>
             await http.GetFromJsonAsync<List<EnergyType>>(Route) ?? [];
+
+        /// <summary>Récupère les indicateurs énergétiques sur une année civile.</summary>
+        public async Task<AnnualEnergySummary> GetSummaryAsync(int year) =>
+            await http.GetFromJsonAsync<AnnualEnergySummary>($"{SummaryRoute}?year={year}")
+            ?? throw new InvalidOperationException("Le résumé annuel est absent de la réponse API.");
 
         // null = énergie inexistante (404). Une WebAPI injoignable lève, elle, une exception.
         /// <summary>Récupère un type d’énergie par identifiant.</summary>
