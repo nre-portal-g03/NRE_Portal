@@ -23,6 +23,12 @@ else
             <section class="card p-4 shadow-sm" aria-labelledby="production-title">
                 <h2 id="production-title" class="h4">Production [kWh]</h2>
                 <p class="display-6 fw-bold text-primary mb-0">@summary.ProductionKwh.ToString("N0") kWh</p>
+                <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
+                    <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
+                    <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
+                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
+                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                </svg>
             </section>
         </div>
         <div class="col-lg-6">
