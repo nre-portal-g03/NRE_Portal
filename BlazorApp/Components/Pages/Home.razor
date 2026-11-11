@@ -63,6 +63,7 @@ else
 
 @code {
     private AnnualEnergySummary? summary;
+    private List<EnergyType>? energies;
     private string? error;
 
     protected override async Task OnInitializedAsync()
@@ -70,6 +71,7 @@ else
         try
         {
             summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
+            energies = await Api.GetAllAsync();
         }
         catch (Exception ex)
         {
