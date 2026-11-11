@@ -51,6 +51,17 @@ else
     <section class="card p-4 shadow-sm" aria-labelledby="distribution-title">
         <h2 id="distribution-title" class="h4">Distribution des énergies renouvelables</h2>
         <div class="rounded-circle mx-auto my-3" style="@DistributionStyle" role="img" aria-label="Répartition des énergies renouvelables"></div>
+        <ul class="list-unstyled mb-0">
+            @for (var index = 0; index < (energies?.Count ?? 0); index++)
+            {
+                var energy = energies![index];
+                <li class="d-flex align-items-center gap-2 mb-2">
+                    <span class="rounded-circle" style="width: 12px; height: 12px; background: @DistributionColors[index % DistributionColors.Length];"></span>
+                    <span>@energy.Name</span>
+                    <strong class="ms-auto">@energy.SharePercentage.ToString("N1") %</strong>
+                </li>
+            }
+        </ul>
     </section>
 }
 
