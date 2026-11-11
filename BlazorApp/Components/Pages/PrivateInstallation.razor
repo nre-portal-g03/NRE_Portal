@@ -21,148 +21,167 @@ else if (energyTypes is null)
 else
 {
     <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <div class="d-flex flex-wrap gap-2" aria-label="Étapes du formulaire">
-                @for (var index = 0; index < steps.Length; index++)
-                {
-                    var selectedStep = index;
-                    <button type="button"
-                            class="btn @(step == index ? "btn-primary" : "btn-outline-secondary")"
-                            @onclick="() => SelectStep(selectedStep)"
-                            aria-current="@(step == index ? "step" : null)">
-                        @(index + 1). @steps[index]
-                    </button>
-                }
-            </div>
-        </div>
-
         <div class="card-body">
             <EditForm Model="@draft" OnValidSubmit="SaveAsync" OnInvalidSubmit="ShowValidationError" FormName="installation">
                 <DataAnnotationsValidator />
 
-                @if (step == 0)
-                {
-                    <h2 class="h5 mb-3">Localisation</h2>
-                    <div class="row g-3">
-                        <div class="col-md-8">
-                            <label class="form-label" for="street">Rue *</label>
-                            <InputText id="street" class="form-control" @bind-Value="draft.Street" />
-                            <ValidationMessage For="@(() => draft.Street)" />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="house-number">Numéro *</label>
-                            <InputText id="house-number" class="form-control" @bind-Value="draft.HouseNumber" />
-                            <ValidationMessage For="@(() => draft.HouseNumber)" />
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" for="postal-code">NPA *</label>
-                            <InputText id="postal-code" class="form-control" @bind-Value="draft.PostalCode" />
-                            <ValidationMessage For="@(() => draft.PostalCode)" />
-                        </div>
-                        <div class="col-md-8">
-                            <label class="form-label" for="locality">Localité *</label>
-                            <InputText id="locality" class="form-control" @bind-Value="draft.Locality" />
-                            <ValidationMessage For="@(() => draft.Locality)" />
+                <div class="row g-4">
+                    @* Onglets verticaux et flèches, comme sur la maquette. *@
+                    <div class="col-md-4 col-lg-3">
+                        <nav class="installation-steps list-group" aria-label="Étapes du formulaire">
+                            @for (var index = 0; index < steps.Length; index++)
+                            {
+                                var selectedStep = index;
+                                <button type="button"
+                                        class="list-group-item list-group-item-action @(step == index ? "active" : null)"
+                                        @onclick="() => SelectStep(selectedStep)"
+                                        aria-current="@(step == index ? "step" : null)">
+                                    @steps[index]
+                                </button>
+                            }
+                        </nav>
+
+                        <div class="d-flex align-items-center gap-2 mt-3">
+                            <button type="button" class="btn btn-link p-0" disabled="@(step == 0 || saving)" @onclick="PreviousStep"
+                                    title="Étape précédente" aria-label="Étape précédente">
+                                <span class="installation-icon installation-icon-previous" aria-hidden="true"></span>
+                            </button>
+                            @if (step < steps.Length - 1)
+                            {
+                                <button type="button" class="btn btn-link p-0" @onclick="NextStep"
+                                        title="Étape suivante" aria-label="Étape suivante">
+                                    <span class="installation-icon installation-icon-next" aria-hidden="true"></span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-link p-0" disabled="@saving"
+                                        title="Enregistrer l'installation" aria-label="Enregistrer l'installation">
+                                    @if (saving)
+                                    {
+                                        <span class="spinner-border text-primary" role="status" aria-label="Enregistrement..."></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="installation-icon installation-icon-save" aria-hidden="true"></span>
+                                    }
+                                </button>
+                            }
                         </div>
                     </div>
-                }
-                else if (step == 1)
-                {
-                    <h2 class="h5 mb-3">Type d'installation</h2>
-                    <label class="form-label" for="energy-type">Énergie renouvelable *</label>
-                    <InputSelect id="energy-type" class="form-select" @bind-Value="draft.EnergyTypeId">
-                        <option value="">Choisir un type d'énergie</option>
-                        @foreach (var energy in energyTypes)
+
+                    <div class="col-md-8 col-lg-9">
+                        @if (step == 0)
                         {
-                            <option value="@energy.Id">@energy.Name</option>
+                            <h2 class="h5 mb-3">Localisation</h2>
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label" for="street">Rue *</label>
+                                    <InputText id="street" class="form-control" @bind-Value="draft.Street" />
+                                    <ValidationMessage For="@(() => draft.Street)" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="house-number">Numéro *</label>
+                                    <InputText id="house-number" class="form-control" @bind-Value="draft.HouseNumber" />
+                                    <ValidationMessage For="@(() => draft.HouseNumber)" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="postal-code">NPA *</label>
+                                    <InputText id="postal-code" class="form-control" @bind-Value="draft.PostalCode" />
+                                    <ValidationMessage For="@(() => draft.PostalCode)" />
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label" for="locality">Localité *</label>
+                                    <InputText id="locality" class="form-control" @bind-Value="draft.Locality" />
+                                    <ValidationMessage For="@(() => draft.Locality)" />
+                                </div>
+                            </div>
                         }
-                    </InputSelect>
-                    <ValidationMessage For="@(() => draft.EnergyTypeId)" />
+                        else if (step == 1)
+                        {
+                            <h2 class="h5 mb-3">Type d'installation</h2>
+                            <label class="form-label" for="energy-type">Énergie renouvelable *</label>
+                            <InputSelect id="energy-type" class="form-select" @bind-Value="draft.EnergyTypeId">
+                                <option value="">Choisir un type d'énergie</option>
+                                @foreach (var energy in energyTypes)
+                                {
+                                    <option value="@energy.Id">@energy.Name</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => draft.EnergyTypeId)" />
 
-                    @if (draft.EnergyTypeId == "pv")
-                    {
-                        <div class="row g-3 mt-1">
-                            <div class="col-md-6">
-                                <label class="form-label" for="integration-type">Type d'intégration</label>
-                                <InputSelect id="integration-type" class="form-select" @bind-Value="draft.IntegrationType">
-                                    <option value="">Non précisé</option>
-                                    <option value="added">Ajoutée</option>
-                                    <option value="integrated">Intégrée</option>
-                                </InputSelect>
+                            @if (draft.EnergyTypeId == "pv")
+                            {
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="integration-type">Type d'intégration</label>
+                                        <InputSelect id="integration-type" class="form-select" @bind-Value="draft.IntegrationType">
+                                            <option value="">Non précisé</option>
+                                            <option value="added">Ajoutée</option>
+                                            <option value="integrated">Intégrée</option>
+                                        </InputSelect>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="cell-type">Type de cellules PV</label>
+                                        <InputSelect id="cell-type" class="form-select" @bind-Value="draft.PvCellType">
+                                            <option value="">Non précisé</option>
+                                            <option value="polycrystalline">Polycristallin</option>
+                                            <option value="monocrystalline">Monocristallin</option>
+                                        </InputSelect>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else if (step == 2)
+                        {
+                            <h2 class="h5 mb-3">Orientation</h2>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="orientation">Azimut (°) *</label>
+                                    <InputNumber id="orientation" class="form-control" min="0" max="360" step="0.1" @bind-Value="draft.OrientationDegrees" />
+                                    <div class="form-text">0° = nord, 90° = est, 180° = sud, 270° = ouest.</div>
+                                    <ValidationMessage For="@(() => draft.OrientationDegrees)" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="slope">Pente (°) *</label>
+                                    <InputNumber id="slope" class="form-control" min="0" max="90" step="0.1" @bind-Value="draft.SlopeDegrees" />
+                                    <ValidationMessage For="@(() => draft.SlopeDegrees)" />
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label" for="cell-type">Type de cellules PV</label>
-                                <InputSelect id="cell-type" class="form-select" @bind-Value="draft.PvCellType">
-                                    <option value="">Non précisé</option>
-                                    <option value="polycrystalline">Polycristallin</option>
-                                    <option value="monocrystalline">Monocristallin</option>
-                                </InputSelect>
+                        }
+                        else
+                        {
+                            <h2 class="h5 mb-3">Surface</h2>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="length">Longueur (m) *</label>
+                                    <InputNumber id="length" class="form-control" min="0.01" step="0.01" @bind-Value="draft.LengthMeters" />
+                                    <ValidationMessage For="@(() => draft.LengthMeters)" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="width">Largeur (m) *</label>
+                                    <InputNumber id="width" class="form-control" min="0.01" step="0.01" @bind-Value="draft.WidthMeters" />
+                                    <ValidationMessage For="@(() => draft.WidthMeters)" />
+                                </div>
                             </div>
-                        </div>
-                    }
-                }
-                else if (step == 2)
-                {
-                    <h2 class="h5 mb-3">Orientation</h2>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="orientation">Azimut (°) *</label>
-                            <InputNumber id="orientation" class="form-control" min="0" max="360" step="0.1" @bind-Value="draft.OrientationDegrees" />
-                            <div class="form-text">0° = nord, 90° = est, 180° = sud, 270° = ouest.</div>
-                            <ValidationMessage For="@(() => draft.OrientationDegrees)" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="slope">Pente (°) *</label>
-                            <InputNumber id="slope" class="form-control" min="0" max="90" step="0.1" @bind-Value="draft.SlopeDegrees" />
-                            <ValidationMessage For="@(() => draft.SlopeDegrees)" />
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <h2 class="h5 mb-3">Surface</h2>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="length">Longueur (m) *</label>
-                            <InputNumber id="length" class="form-control" min="0.01" step="0.01" @bind-Value="draft.LengthMeters" />
-                            <ValidationMessage For="@(() => draft.LengthMeters)" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="width">Largeur (m) *</label>
-                            <InputNumber id="width" class="form-control" min="0.01" step="0.01" @bind-Value="draft.WidthMeters" />
-                            <ValidationMessage For="@(() => draft.WidthMeters)" />
-                        </div>
-                    </div>
-                    @if (draft.LengthMeters > 0 && draft.WidthMeters > 0)
-                    {
-                        <p class="mt-3 mb-0">Surface calculée : <strong>@((draft.LengthMeters.Value * draft.WidthMeters.Value).ToString("N2")) m²</strong></p>
-                    }
-                }
+                            @if (draft.LengthMeters > 0 && draft.WidthMeters > 0)
+                            {
+                                <p class="mt-3 mb-0">Surface calculée : <strong>@((draft.LengthMeters.Value * draft.WidthMeters.Value).ToString("N2")) m²</strong></p>
+                            }
+                        }
 
-                @if (validationError)
-                {
-                    <div class="alert alert-warning mt-4" role="alert">
-                        Complétez les champs obligatoires avant d'enregistrer.
-                        <ValidationSummary class="mb-0" />
+                        @if (validationError)
+                        {
+                            <div class="alert alert-warning mt-4" role="alert">
+                                Complétez les champs obligatoires avant d'enregistrer.
+                                <ValidationSummary class="mb-0" />
+                            </div>
+                        }
+                        @if (saveError is not null)
+                        {
+                            <div class="alert alert-danger mt-4" role="alert">@saveError</div>
+                        }
                     </div>
-                }
-                @if (saveError is not null)
-                {
-                    <div class="alert alert-danger mt-4" role="alert">@saveError</div>
-                }
-
-                <div class="d-flex justify-content-between mt-4">
-                    <button type="button" class="btn btn-outline-secondary" disabled="@(step == 0 || saving)" @onclick="PreviousStep">Précédent</button>
-                    @if (step < steps.Length - 1)
-                    {
-                        <button type="button" class="btn btn-primary" @onclick="NextStep">Suivant</button>
-                    }
-                    else
-                    {
-                        <button type="submit" class="btn btn-primary" disabled="@saving">
-                            @(saving ? "Enregistrement..." : "Enregistrer l'installation")
-                        </button>
-                    }
                 </div>
             </EditForm>
         </div>
