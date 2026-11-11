@@ -138,6 +138,11 @@ else
         {
             history = await Api.GetHistoryAsync();
             summary = history.LastOrDefault();
+            if (summary is null)
+            {
+                error = "Aucune donnée historique de production n’est disponible.";
+                return;
+            }
             energies = await Api.GetAllAsync();
         }
         catch (Exception ex)
