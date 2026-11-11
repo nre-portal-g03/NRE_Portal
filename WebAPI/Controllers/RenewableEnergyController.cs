@@ -9,7 +9,8 @@ namespace WebAPI.Controllers
     /// <summary>Expose les types d’énergies renouvelables.</summary>
     public class RenewableEnergyController(
         EnergyStore store,
-        IAnnualEnergySummaryStore summaries) : ControllerBase
+        IAnnualEnergySummaryStore summaries,
+        SwissgridProductionSource production) : ControllerBase
     {
         // GET: api/renewableenergy
         [HttpGet]
@@ -51,5 +52,14 @@ namespace WebAPI.Controllers
 
             return Ok(await summaries.GetAsync(requestedYear, cancellationToken));
         }
+
+        // GET: api/renewableenergy/history
+        [HttpGet("history")]
+        /// <summary>Retourne les dix dernières années de production Swissgrid.</summary>
+        /// <param name="cancellationToken">Jeton d’annulation de la requête HTTP.</param>
+        /// <returns>Les productions annuelles en kWh et puissances moyennes en kW.</returns>
+        public async Task<ActionResult<IReadOnlyList<AnnualEnergySummary>>> GetHistory(
+            CancellationToken cancellationToken) =>
+            Ok(await production.GetAnnualSummariesAsync(cancellationToken));
     }
 }

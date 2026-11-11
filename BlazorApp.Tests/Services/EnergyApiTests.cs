@@ -58,6 +58,24 @@ public sealed class EnergyApiTests
     }
 
     [Fact]
+    public async Task GetHistoryAsync_ReturnsAnnualIndicators()
+    {
+        var expected = new List<AnnualEnergySummary>
+        {
+            new() { Year = 2023, ProductionKwh = 100, PowerKw = 10 },
+            new() { Year = 2024, ProductionKwh = 120, PowerKw = 12 }
+        };
+        using var http = CreateHttpClient(HttpStatusCode.OK, expected, "api/renewableenergy/history");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetHistoryAsync();
+
+        Assert.Equal(expected.Select(summary => summary.Year), result.Select(summary => summary.Year));
+        Assert.Equal(expected.Select(summary => summary.ProductionKwh), result.Select(summary => summary.ProductionKwh));
+        Assert.Equal(expected.Select(summary => summary.PowerKw), result.Select(summary => summary.PowerKw));
+    }
+
+    [Fact]
     public async Task GetAsync_ReturnsEnergyWhenApiReturnsSuccess()
     {
         var expected = new EnergyType { Id = "solar", Name = "Solaire" };

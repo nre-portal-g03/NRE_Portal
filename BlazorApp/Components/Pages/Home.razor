@@ -18,31 +18,37 @@ else if (summary is null)
 }
 else
 {
-    <p class="text-muted">Période : @summary.StartDate.ToString("dd.MM.yyyy") – @summary.EndDate.ToString("dd.MM.yyyy")</p>
+    <p class="text-muted">Période historique : @HistoryStartLabel – @HistoryEndLabel</p>
     <div class="row g-4 mb-4">
         <div class="col-lg-6">
             <section class="card p-4 shadow-sm" aria-labelledby="production-title">
                 <h2 id="production-title" class="h4">Production [kWh]</h2>
-                <p class="display-6 fw-bold text-primary mb-0">@summary.ProductionKwh.ToString("N0") kWh</p>
+                <p class="display-6 fw-bold text-primary mb-0">@LatestHistory.ProductionKwh.ToString("N0") kWh</p>
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Production sur une année en kWh">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
-                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
-                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                    @for (var index = 0; index < history!.Count; index++)
+                    {
+                        var x = ChartX(index, history.Count);
+                        <g transform="translate(@x 108)" text-anchor="middle" font-size="10"><text>@history[index].Year</text></g>
+                    }
+                    <polyline points="@ProductionCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
                 </svg>
             </section>
         </div>
         <div class="col-lg-6">
             <section class="card p-4 shadow-sm" aria-labelledby="power-title">
                 <h2 id="power-title" class="h4">Puissance [kW]</h2>
-                <p class="display-6 fw-bold text-success mb-0">@summary.PowerKw.ToString("N0") kW</p>
+                <p class="display-6 fw-bold text-success mb-0">@LatestHistory.PowerKw.ToString("N0") kW</p>
                 <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance sur une année en kW">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
-                    <polyline points="72,72 180,58 290,68 400,42 528,52" fill="none" stroke="currentColor" stroke-width="4" />
-                    <text x="48" y="108">@summary.StartDate.ToString("dd.MM.yyyy")</text>
-                    <text x="470" y="108">@summary.EndDate.ToString("dd.MM.yyyy")</text>
+                    <polyline points="@PowerCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />
+                    @for (var index = 0; index < history!.Count; index++)
+                    {
+                        var x = ChartX(index, history.Count);
+                        <g transform="translate(@x 108)" text-anchor="middle" font-size="10"><text>@history[index].Year</text></g>
+                    }
                 </svg>
             </section>
         </div>
@@ -80,8 +86,43 @@ else
 
 @code {
     private AnnualEnergySummary? summary;
+    private List<AnnualEnergySummary>? history;
     private List<EnergyType>? energies;
     private string? error;
+
+    private string ProductionCurvePoints => BuildCurvePoints(history?.Select(item => item.ProductionKwh) ?? []);
+    private string PowerCurvePoints => BuildCurvePoints(history?.Select(item => item.PowerKw) ?? []);
+    private string HistoryStartLabel => history?.FirstOrDefault()?.Year.ToString() ?? string.Empty;
+    private string HistoryEndLabel => history?.LastOrDefault()?.Year.ToString() ?? string.Empty;
+    private AnnualEnergySummary LatestHistory => history?.LastOrDefault() ?? summary!;
+    private double ProductionMinimum => history?.Min(item => item.ProductionKwh) ?? 0;
+    private double ProductionMaximum => history?.Max(item => item.ProductionKwh) ?? 0;
+
+    private static double ChartX(int index, int count) =>
+        72 + index * 456d / Math.Max(count - 1, 1);
+
+    private static string ChartCoordinate(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string BuildCurvePoints(IEnumerable<double> values)
+    {
+        var points = values.ToList();
+        if (points.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var minimum = points.Min();
+        var range = points.Max() - minimum;
+        var divisor = Math.Max(points.Count - 1, 1);
+
+        return string.Join(" ", points.Select((value, index) =>
+        {
+            var x = 72 + index * 456d / divisor;
+            var y = range == 0 ? 60 : 85 - (value - minimum) / range * 50;
+            return $"{x.ToString("0.##", CultureInfo.InvariantCulture)},{y.ToString("0.##", CultureInfo.InvariantCulture)}";
+        }));
+    }
 
     private string DistributionStyle
     {
@@ -109,7 +150,13 @@ else
     {
         try
         {
-            summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
+            history = await Api.GetHistoryAsync();
+            summary = history.LastOrDefault();
+            if (summary is null)
+            {
+                error = "Aucune donnée historique de production n’est disponible.";
+                return;
+            }
             energies = await Api.GetAllAsync();
         }
         catch (Exception ex)
