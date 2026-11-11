@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Moq;
+using Moq.Protected;
 using WebAPI.Controllers;
 using WebAPI.Data;
 using WebAPI.Models;
@@ -82,14 +83,42 @@ public sealed class RenewableEnergyControllerTests
         summaries.Verify(store => store.GetAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task GetHistory_ReturnsAnnualProductionFromSwissgrid()
+    {
+        await using var db = CreateDbContext();
+        var csv = "Datum,Energietraeger,Produktion_GWh\n2023-01-01,Photovoltaik,10\n2024-01-01,Photovoltaik,12.5\n";
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(csv));
+
+        var result = await controller.GetHistory(CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var history = Assert.IsAssignableFrom<IReadOnlyList<AnnualEnergySummary>>(ok.Value);
+        Assert.Equal(2, history.Count);
+        Assert.Equal(2024, history[^1].Year);
+        Assert.Equal(12_500_000, history[^1].ProductionKwh);
+    }
+
     private static RenewableEnergyController CreateController(NreDbContext db) =>
         new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource());
 
-    private static SwissgridProductionSource CreateProductionSource() =>
-        new(new HttpClient(new Mock<HttpMessageHandler>().Object)
+    private static SwissgridProductionSource CreateProductionSource(string csv = "")
+    {
+        var handler = new Mock<HttpMessageHandler>();
+        handler.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(csv)
+            });
+
+        return new(new HttpClient(handler.Object)
         {
             BaseAddress = new Uri("https://localhost/")
         });
+    }
 
     private static NreDbContext CreateDbContext()
     {
