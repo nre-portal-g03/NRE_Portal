@@ -21,6 +21,21 @@
 </div>
 
 @code {
+    private AnnualEnergySummary? summary;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
+        }
+        catch (Exception ex)
+        {
+            error = $"WebAPI injoignable : {ex.Message}";
+        }
+    }
+
     private record PageLink(string Href, string Icon, string Title, string Description);
 
     // Point d'entrée vers les pages de l'application. Les pages techniques
