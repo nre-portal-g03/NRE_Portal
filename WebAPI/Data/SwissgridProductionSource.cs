@@ -25,6 +25,7 @@ public sealed class SwissgridProductionSource(HttpClient http)
             .GroupBy(item => item!.Value.Year)
             .OrderBy(group => group.Key)
             .Select(group => CreateSummary(group.Key, group.Sum(item => item!.Value.ProductionGwh)))
+            .TakeLast(10)
             .ToList();
 
         return annualProduction;
