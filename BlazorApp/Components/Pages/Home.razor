@@ -80,6 +80,7 @@ else
 
 @code {
     private AnnualEnergySummary? summary;
+    private List<AnnualEnergySummary>? history;
     private List<EnergyType>? energies;
     private string? error;
 
@@ -110,6 +111,7 @@ else
         try
         {
             summary = await Api.GetSummaryAsync(DateTime.UtcNow.Year);
+            history = await Api.GetHistoryAsync();
             energies = await Api.GetAllAsync();
         }
         catch (Exception ex)
