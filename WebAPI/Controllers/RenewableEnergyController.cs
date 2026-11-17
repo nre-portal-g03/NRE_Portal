@@ -10,7 +10,8 @@ namespace WebAPI.Controllers
     public class RenewableEnergyController(
         EnergyStore store,
         IAnnualEnergySummaryStore summaries,
-        SwissgridProductionSource production) : ControllerBase
+        SwissgridProductionSource production,
+        IEnergyComparisonStore comparisons) : ControllerBase
     {
         // GET: api/renewableenergy
         [HttpGet]
