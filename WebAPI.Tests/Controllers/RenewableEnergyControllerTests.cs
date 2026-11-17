@@ -63,7 +63,8 @@ public sealed class RenewableEnergyControllerTests
         var summaries = new Mock<IAnnualEnergySummaryStore>();
         summaries.Setup(store => store.GetAsync(2026, It.IsAny<CancellationToken>()))
             .ReturnsAsync(expected);
-        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object, CreateProductionSource());
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), summaries.Object, CreateProductionSource(), Mock.Of<IEnergyComparisonStore>());
 
         var result = await controller.GetSummary(2026, CancellationToken.None);
 
@@ -76,7 +77,8 @@ public sealed class RenewableEnergyControllerTests
     {
         await using var db = CreateDbContext();
         var summaries = new Mock<IAnnualEnergySummaryStore>();
-        var controller = new RenewableEnergyController(new EnergyStore(db), summaries.Object, CreateProductionSource());
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), summaries.Object, CreateProductionSource(), Mock.Of<IEnergyComparisonStore>());
 
         var result = await controller.GetSummary(0, CancellationToken.None);
 
@@ -90,7 +92,8 @@ public sealed class RenewableEnergyControllerTests
         await using var db = CreateDbContext();
         var csv = "Datum,Energietraeger,Produktion_GWh\n2023-01-01,Photovoltaik,10\n2024-01-01,Photovoltaik,12.5\n";
         var controller = new RenewableEnergyController(
-            new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(csv));
+            new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(csv),
+            Mock.Of<IEnergyComparisonStore>());
 
         var result = await controller.GetHistory(CancellationToken.None);
 
@@ -102,7 +105,8 @@ public sealed class RenewableEnergyControllerTests
     }
 
     private static RenewableEnergyController CreateController(NreDbContext db) =>
-        new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource());
+        new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(),
+            Mock.Of<IEnergyComparisonStore>());
 
     private static SwissgridProductionSource CreateProductionSource(string csv = "")
     {
