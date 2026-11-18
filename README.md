@@ -37,6 +37,11 @@ of Valais from the SFOE register of [electricity production plants](https://open
 first request after it starts and keeps it in memory only; it is never written
 to the database.
 
+The NER page also compares each energy type's production between the two most
+recent years in a grouped bar chart (`GET api/renewableenergy/comparison`, with
+an optional `year` parameter). The figures come from the Swissgrid production
+CSV, which is national rather than cantonal, like the home page history.
+
 Configure `ConnectionStrings:NreDatabase` in **WebAPI > Manage User Secrets**
 in Visual Studio. Use the SQL Server login assigned to you; keep the password
 outside Git. The secret has this shape:
