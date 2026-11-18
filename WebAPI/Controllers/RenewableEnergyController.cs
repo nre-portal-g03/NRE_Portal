@@ -62,5 +62,23 @@ namespace WebAPI.Controllers
         public async Task<ActionResult<IReadOnlyList<AnnualEnergySummary>>> GetHistory(
             CancellationToken cancellationToken) =>
             Ok(await production.GetAnnualSummariesAsync(cancellationToken));
+
+        // GET: api/renewableenergy/comparison?year=2025
+        /// <summary>Compare la production de chaque type d’énergie entre deux années consécutives.</summary>
+        /// <param name="year">Année N, ou la dernière année disponible si elle est absente.</param>
+        /// <param name="cancellationToken">Jeton d’annulation de la requête HTTP.</param>
+        /// <returns>La production N et N-1 de chaque type d’énergie.</returns>
+        [HttpGet("comparison")]
+        public async Task<ActionResult<IReadOnlyList<EnergyComparison>>> GetComparison(
+            [FromQuery] int? year,
+            CancellationToken cancellationToken)
+        {
+            if (year is < 1 or > 9999)
+            {
+                return BadRequest("L’année doit être comprise entre 1 et 9999.");
+            }
+
+            return Ok(await comparisons.GetAsync(year, cancellationToken));
+        }
     }
 }

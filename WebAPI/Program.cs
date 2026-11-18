@@ -11,6 +11,7 @@ var connectionString = builder.Configuration.GetConnectionString("NreDatabase")
 builder.Services.AddDbContext<NreDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<EnergyStore>();
 builder.Services.AddScoped<IAnnualEnergySummaryStore, AnnualEnergySummaryStore>();
+builder.Services.AddScoped<IEnergyComparisonStore, EnergyComparisonStore>();
 builder.Services.AddScoped<InstallationStore>();
 builder.Services.AddHttpClient<SwissAddressGeocoder>(client =>
 {
