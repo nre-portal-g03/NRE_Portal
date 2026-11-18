@@ -7,8 +7,8 @@ variables:
   azureServiceConnection: 'nre'
 
   # Azure Web Apps
-  webApiAppServiceName: 'nre-h2h6hfhgfrb3e4hu.switzerlandnorth-01.azurewebsites.net'
-  blazorAppServiceName: 'nre-h2h6hfhgfrb3e4hu.switzerlandnorth-01.azurewebsites.net'
+  webApiAppServiceName: 'NRE'
+  blazorAppServiceName: 'NRE'
 
   # webApp = Windows App Service
   # webAppLinux = Linux App Service
