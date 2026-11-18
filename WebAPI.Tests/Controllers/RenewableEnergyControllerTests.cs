@@ -104,6 +104,37 @@ public sealed class RenewableEnergyControllerTests
         Assert.Equal(12_500_000, history[^1].ProductionKwh);
     }
 
+    [Fact]
+    public async Task GetComparison_WhenYearIsAbsent_LetsTheStoreChooseTheYear()
+    {
+        await using var db = CreateDbContext();
+        var expected = new[] { new EnergyComparison { EnergyTypeId = "pv", Year = 2025, PreviousYear = 2024 } };
+        var comparisons = new Mock<IEnergyComparisonStore>();
+        comparisons.Setup(store => store.GetAsync(null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(), comparisons.Object);
+
+        var result = await controller.GetComparison(null, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(expected, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetComparison_WhenYearIsInvalid_ReturnsBadRequest()
+    {
+        await using var db = CreateDbContext();
+        var comparisons = new Mock<IEnergyComparisonStore>();
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(), comparisons.Object);
+
+        var result = await controller.GetComparison(0, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        comparisons.Verify(store => store.GetAsync(It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private static RenewableEnergyController CreateController(NreDbContext db) =>
         new(new EnergyStore(db), Mock.Of<IAnnualEnergySummaryStore>(), CreateProductionSource(),
             Mock.Of<IEnergyComparisonStore>());
