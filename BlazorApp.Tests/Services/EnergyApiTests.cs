@@ -76,6 +76,57 @@ public sealed class EnergyApiTests
     }
 
     [Fact]
+    public async Task GetComparisonAsync_WhenYearIsAbsent_RequestsRouteWithoutQuery()
+    {
+        var expected = new List<EnergyComparison>
+        {
+            new()
+            {
+                EnergyTypeId = "pv",
+                EnergyTypeName = "Photovoltaïque",
+                Year = 2026,
+                ProductionKwh = 120,
+                PreviousYear = 2025,
+                PreviousProductionKwh = 100
+            }
+        };
+        using var http = CreateHttpClient(HttpStatusCode.OK, expected, "api/renewableenergy/comparison");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetComparisonAsync();
+
+        var comparison = Assert.Single(result);
+        Assert.Equal("Photovoltaïque", comparison.EnergyTypeName);
+        Assert.Equal(2026, comparison.Year);
+        Assert.Equal(120, comparison.ProductionKwh);
+        Assert.Equal(2025, comparison.PreviousYear);
+        Assert.Equal(100, comparison.PreviousProductionKwh);
+    }
+
+    [Fact]
+    public async Task GetComparisonAsync_WhenYearIsProvided_AddsItToTheQuery()
+    {
+        using var http = CreateHttpClient(HttpStatusCode.OK, new List<EnergyComparison>(),
+            "api/renewableenergy/comparison?year=2024");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetComparisonAsync(2024);
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetComparisonAsync_WhenApiReturnsNull_ReturnsEmptyList()
+    {
+        using var http = CreateHttpClient(HttpStatusCode.OK, (object?)null, "api/renewableenergy/comparison");
+        var api = new EnergyApi(http);
+
+        var result = await api.GetComparisonAsync();
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
     public async Task GetAsync_ReturnsEnergyWhenApiReturnsSuccess()
     {
         var expected = new EnergyType { Id = "solar", Name = "Solaire" };

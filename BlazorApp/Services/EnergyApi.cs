@@ -11,6 +11,7 @@ namespace BlazorApp.Services
         private const string Route = "api/renewableenergy";
         private const string SummaryRoute = $"{Route}/summary";
         private const string HistoryRoute = $"{Route}/history";
+        private const string ComparisonRoute = $"{Route}/comparison";
 
         /// <summary>Récupère tous les types d’énergie.</summary>
         /// <returns>Les types d’énergie retournés par l’API, ou une liste vide.</returns>
@@ -25,6 +26,12 @@ namespace BlazorApp.Services
         /// <summary>Récupère les dix dernières années de production.</summary>
         public async Task<List<AnnualEnergySummary>> GetHistoryAsync() =>
             await http.GetFromJsonAsync<List<AnnualEnergySummary>>(HistoryRoute) ?? [];
+
+        /// <summary>Récupère la production N et N-1 de chaque type d’énergie.</summary>
+        /// <param name="year">Année N, ou la dernière année disponible si elle est absente.</param>
+        public async Task<List<EnergyComparison>> GetComparisonAsync(int? year = null) =>
+            await http.GetFromJsonAsync<List<EnergyComparison>>(
+                year is null ? ComparisonRoute : $"{ComparisonRoute}?year={year}") ?? [];
 
         // null = énergie inexistante (404). Une WebAPI injoignable lève, elle, une exception.
         /// <summary>Récupère un type d’énergie par identifiant.</summary>

@@ -2,15 +2,23 @@
 @rendermode InteractiveServer
 @inject EnergyApi EnergyApi
 @inject InstallationApi InstallationApi
-@inject NavigationManager Navigation
 
 <PageTitle>Ajouter mon installation</PageTitle>
 
 <NerBreadcrumb EnergyName="Mon installation" />
 <h1 class="mb-2">Ajouter mon installation</h1>
-<p class="text-muted">Renseignez les caractéristiques de votre installation. Les champs marqués * sont obligatoires.</p>
 
-@if (loadError is not null)
+@if (saved is not null)
+{
+    <div class="text-center my-5">
+        <p class="fs-4 mb-3">Votre installation a été enregistrée</p>
+        <p class="fs-4 mb-5">N° d'enregistrement : <strong>@saved.Id</strong></p>
+        <NavLink class="btn btn-link p-0" href="/" title="Retour à l'accueil" aria-label="Retour à l'accueil">
+            <span class="installation-icon installation-icon-home" aria-hidden="true"></span>
+        </NavLink>
+    </div>
+}
+else if (loadError is not null)
 {
     <div class="alert alert-danger" role="alert">@loadError</div>
 }
@@ -20,13 +28,14 @@ else if (energyTypes is null)
 }
 else
 {
+    <p class="text-muted">Renseignez les caractéristiques de votre installation. Les champs marqués * sont obligatoires.</p>
+
     <div class="card shadow-sm">
         <div class="card-body">
             <EditForm Model="@draft" OnValidSubmit="SaveAsync" OnInvalidSubmit="ShowValidationError" FormName="installation">
                 <DataAnnotationsValidator />
 
                 <div class="row g-4">
-                    @* Onglets verticaux et flèches, comme sur la maquette. *@
                     <div class="col-md-4 col-lg-3">
                         <nav class="installation-steps list-group" aria-label="Étapes du formulaire">
                             @for (var index = 0; index < steps.Length; index++)
@@ -192,6 +201,7 @@ else
     private static readonly string[] steps = ["Localisation", "Type d'installation", "Orientation", "Surface"];
     private readonly InstallationDraft draft = new();
     private List<EnergyType>? energyTypes;
+    private Installation? saved;
     private string? loadError;
     private string? saveError;
     private bool validationError;
@@ -223,8 +233,7 @@ else
         validationError = false;
         try
         {
-            await InstallationApi.CreateAsync(draft);
-            Navigation.NavigateTo("/ner");
+            saved = await InstallationApi.CreateAsync(draft);
         }
         catch (Exception ex)
         {
