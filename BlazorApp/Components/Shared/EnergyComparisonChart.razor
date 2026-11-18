@@ -81,7 +81,9 @@ else
         }
 
         var top = Baseline - height;
-        var radius = Math.Min(4, height);
+        // Borné à la moitié de la hauteur : sinon une barre très basse est entièrement
+        // absorbée par ses coins arrondis et ne dessine rien.
+        var radius = Math.Min(4, height / 2);
 
         return $"M {ChartCoordinate(x)} {Baseline}"
             + $" V {ChartCoordinate(top + radius)}"
