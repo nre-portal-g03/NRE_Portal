@@ -1,0 +1,96 @@
+@using System.Globalization
+
+@if (Comparisons.Count == 0)
+{
+    <p class="text-muted mb-0">Aucune donnée de comparaison disponible.</p>
+}
+else
+{
+    <div class="d-flex justify-content-center gap-3 small mb-2">
+        <span class="d-flex align-items-center gap-1">
+            <span class="rounded-circle" style="width: 10px; height: 10px; background: @PreviousColor;"></span>
+            @Comparisons[0].PreviousYear
+        </span>
+        <span class="d-flex align-items-center gap-1">
+            <span class="rounded-circle" style="width: 10px; height: 10px; background: @CurrentColor;"></span>
+            @Comparisons[0].Year
+        </span>
+    </div>
+
+    <svg viewBox="0 0 600 200" class="w-100" role="img" aria-label="@AriaLabel">
+        <line x1="16" y1="170" x2="584" y2="170" stroke="currentColor" stroke-opacity=".25" />
+        @for (var index = 0; index < Comparisons.Count; index++)
+        {
+            var comparison = Comparisons[index];
+            var center = GroupCenter(index);
+            <path d="@BarPath(center - BarWidth - 1, comparison.PreviousProductionKwh)" fill="@PreviousColor">
+                <title>@comparison.EnergyTypeName @comparison.PreviousYear : @comparison.PreviousProductionKwh.ToString("N0") kWh</title>
+            </path>
+            <path d="@BarPath(center + 1, comparison.ProductionKwh)" fill="@CurrentColor">
+                <title>@comparison.EnergyTypeName @comparison.Year : @comparison.ProductionKwh.ToString("N0") kWh</title>
+            </path>
+            <g text-anchor="middle" font-size="11" fill="currentColor">
+                <text x="@ChartCoordinate(center)" y="188">@comparison.EnergyTypeName</text>
+            </g>
+        }
+    </svg>
+
+    <ul class="list-unstyled small mb-0">
+        @foreach (var comparison in Comparisons)
+        {
+            <li class="d-flex justify-content-between gap-2">
+                <span>@comparison.EnergyTypeName</span>
+                <span class="text-muted">
+                    @comparison.PreviousProductionKwh.ToString("N0") → @comparison.ProductionKwh.ToString("N0") kWh
+                </span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    // Bleu et orange tableau10, validés pour la séparation des deux séries.
+    private const string PreviousColor = "#1f77b4";
+    private const string CurrentColor = "#f28e2c";
+    private const double BarWidth = 44;
+    private const double Baseline = 170;
+    private const double PlotHeight = 150;
+
+    [Parameter]
+    public IReadOnlyList<EnergyComparison> Comparisons { get; set; } = [];
+
+    private string AriaLabel =>
+        $"Production par type d'énergie, {Comparisons[0].PreviousYear} contre {Comparisons[0].Year}";
+
+    // Échelle commune aux deux années et à tous les types, sinon les groupes ne se comparent pas.
+    private double Maximum => Comparisons
+        .SelectMany(comparison => new[] { comparison.ProductionKwh, comparison.PreviousProductionKwh })
+        .Max();
+
+    private double GroupCenter(int index) =>
+        16 + 568d / Comparisons.Count * (index + 0.5);
+
+    private string BarPath(double x, double value)
+    {
+        var maximum = Maximum;
+        var height = maximum > 0 ? value / maximum * PlotHeight : 0;
+
+        if (height < 1)
+        {
+            return string.Empty;
+        }
+
+        var top = Baseline - height;
+        var radius = Math.Min(4, height);
+
+        return $"M {ChartCoordinate(x)} {Baseline}"
+            + $" V {ChartCoordinate(top + radius)}"
+            + $" Q {ChartCoordinate(x)} {ChartCoordinate(top)} {ChartCoordinate(x + radius)} {ChartCoordinate(top)}"
+            + $" H {ChartCoordinate(x + BarWidth - radius)}"
+            + $" Q {ChartCoordinate(x + BarWidth)} {ChartCoordinate(top)} {ChartCoordinate(x + BarWidth)} {ChartCoordinate(top + radius)}"
+            + $" V {ChartCoordinate(Baseline)} Z";
+    }
+
+    private static string ChartCoordinate(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+}

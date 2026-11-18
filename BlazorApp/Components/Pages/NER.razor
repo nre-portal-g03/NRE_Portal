@@ -31,11 +31,20 @@
             }
         </div>
 
-        <div class="card p-3 shadow-sm text-center">
-            <h6>Production comparative</h6>
-            <div class="bg-light border rounded p-4 text-muted d-flex align-items-center justify-content-center" style="min-height: 160px;">
-                <em>Histogramme de comparaison</em>
-            </div>
+        <div class="card p-3 shadow-sm">
+            <h6 class="text-center">Production comparative</h6>
+            @if (comparisonError is not null)
+            {
+                <div class="alert alert-warning mb-0" role="alert">@comparisonError</div>
+            }
+            else if (comparisons is null)
+            {
+                <LoadingSpinner />
+            }
+            else
+            {
+                <EnergyComparisonChart Comparisons="comparisons" />
+            }
         </div>
     </div>
 
@@ -65,6 +74,8 @@
 @code {
     private List<EnergyType>? energies;
     private string? error;
+    private List<EnergyComparison>? comparisons;
+    private string? comparisonError;
     private IReadOnlyList<Installation> installations = [];
     private string? installationError;
     private IReadOnlyList<FederalInstallation> federalInstallations = [];
@@ -79,6 +90,15 @@
         catch (Exception ex)
         {
             error = $"WebAPI injoignable : {ex.Message}";
+        }
+
+        try
+        {
+            comparisons = await Api.GetComparisonAsync();
+        }
+        catch (Exception)
+        {
+            comparisonError = "La production comparative n'a pas pu être chargée.";
         }
 
         try
