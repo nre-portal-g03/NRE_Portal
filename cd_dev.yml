@@ -4,15 +4,15 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  azureServiceConnection: 'YOUR-AZURE-SERVICE-CONNECTION'
+  azureServiceConnection: 'nre'
 
   # Azure Web Apps
-  webApiAppServiceName: 'YOUR-DEV-WEBAPI-APP-SERVICE'
-  blazorAppServiceName: 'YOUR-DEV-BLAZOR-APP-SERVICE'
+  webApiAppServiceName: 'nre-h2h6hfhgfrb3e4hu.switzerlandnorth-01.azurewebsites.net'
+  blazorAppServiceName: 'nre-h2h6hfhgfrb3e4hu.switzerlandnorth-01.azurewebsites.net'
 
   # webApp = Windows App Service
   # webAppLinux = Linux App Service
-  appServiceType: 'webApp'
+  appServiceType: 'webAppLinux'
 
 resources:
   pipelines:
@@ -91,4 +91,3 @@ stages:
               appName: '$(blazorAppServiceName)'
               package: '$(Pipeline.Workspace)/CI/BlazorApp/*.zip'
               deploymentMethod: zipDeploy
-```
