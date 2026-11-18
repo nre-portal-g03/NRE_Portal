@@ -29,6 +29,7 @@ else
             <path d="@BarPath(center + 1, comparison.ProductionKwh)" fill="@CurrentColor">
                 <title>@comparison.EnergyTypeName @comparison.Year : @comparison.ProductionKwh.ToString("N0") kWh</title>
             </path>
+            @* Razor réserve <text> : il doit rester imbriqué, sinon le build échoue (RZ1023). *@
             <g text-anchor="middle" font-size="11" fill="currentColor">
                 <text x="@ChartCoordinate(center)" y="188">@comparison.EnergyTypeName</text>
             </g>
@@ -85,7 +86,7 @@ else
         // absorbée par ses coins arrondis et ne dessine rien.
         var radius = Math.Min(4, height / 2);
 
-        return $"M {ChartCoordinate(x)} {Baseline}"
+        return $"M {ChartCoordinate(x)} {ChartCoordinate(Baseline)}"
             + $" V {ChartCoordinate(top + radius)}"
             + $" Q {ChartCoordinate(x)} {ChartCoordinate(top)} {ChartCoordinate(x + radius)} {ChartCoordinate(top)}"
             + $" H {ChartCoordinate(x + BarWidth - radius)}"
