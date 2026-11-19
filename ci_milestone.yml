@@ -1,0 +1,190 @@
+# Milestone build : lancement manuel uniquement (bouton Run), aucun trigger automatique.
+name: milestone-$(Date:yyyyMMdd)$(Rev:.r)
+
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  dotnetVersion: '10.0.x'
+  solutionRoot: '$(Build.SourcesDirectory)'
+
+stages:
+
+# Diagnostic
+
+- stage: Diagnostic
+  displayName: Repository Diagnostic
+
+  jobs:
+  - job: CheckRepository
+    displayName: Check project paths
+
+    steps:
+    - script: |
+        echo "=================================="
+        echo "REPOSITORY DIAGNOSTIC"
+        echo "=================================="
+
+        echo "Current directory:"
+        pwd
+
+        echo ""
+        echo "Repository root:"
+        echo "$(Build.SourcesDirectory)"
+
+        echo ""
+        echo "Available projects and solutions:"
+
+        find "$(Build.SourcesDirectory)" -type f \
+          \( -name "*.csproj" -o -name "*.slnx" -o -name "*.sln" \)
+
+        echo ""
+        echo "=================================="
+      displayName: Find project files
+
+# Tests
+
+- stage: Tests
+  displayName: Run Tests
+  dependsOn: Diagnostic
+  condition: succeeded()
+
+  jobs:
+
+  # Blazor Tests
+  - job: BlazorTests
+    displayName: Blazor Tests
+
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: '$(dotnetVersion)'
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore Blazor Tests
+      inputs:
+        command: restore
+        projects: '$(solutionRoot)/BlazorApp.Tests/BlazorApp.Tests.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: Run Blazor Tests
+      inputs:
+        command: test
+        projects: '$(solutionRoot)/BlazorApp.Tests/BlazorApp.Tests.csproj'
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+        publishTestResults: true
+
+  # WebAPI Tests
+  - job: WebAPITests
+    displayName: WebAPI Tests
+
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: '$(dotnetVersion)'
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore WebAPI Tests
+      inputs:
+        command: restore
+        projects: '$(solutionRoot)/WebAPI.Tests/WebAPI.Tests.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: Run WebAPI Tests
+      inputs:
+        command: test
+        projects: '$(solutionRoot)/WebAPI.Tests/WebAPI.Tests.csproj'
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+        publishTestResults: true
+
+# Build
+- stage: Build
+  displayName: Build Applications
+  dependsOn: Tests
+  condition: succeeded()
+
+  jobs:
+
+  # Blazor build
+  - job: BuildBlazor
+    displayName: Build Blazor Application
+
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore Blazor
+      inputs:
+        command: restore
+        projects: '$(solutionRoot)/BlazorApp/BlazorApp.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish Blazor
+      inputs:
+        command: publish
+        publishWebProjects: false
+        projects: '$(solutionRoot)/BlazorApp/BlazorApp.csproj'
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --output $(Build.ArtifactStagingDirectory)/BlazorApp
+        zipAfterPublish: true
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish Blazor Artifact
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)/BlazorApp'
+        ArtifactName: BlazorApp
+        publishLocation: Container
+
+  # WebAPI build
+  - job: BuildWebAPI
+    displayName: Build WebAPI Application
+
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: $(dotnetVersion)
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore WebAPI
+      inputs:
+        command: restore
+        projects: '$(solutionRoot)/WebAPI/WebAPI.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish WebAPI
+      inputs:
+        command: publish
+        publishWebProjects: false
+        projects: '$(solutionRoot)/WebAPI/WebAPI.csproj'
+        arguments: >
+          --configuration $(buildConfiguration)
+          --no-restore
+          --output $(Build.ArtifactStagingDirectory)/WebAPI
+        zipAfterPublish: true
+
+    - task: PublishBuildArtifacts@1
+      displayName: Publish WebAPI Artifact
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)/WebAPI'
+        ArtifactName: WebAPI
+        publishLocation: Container
