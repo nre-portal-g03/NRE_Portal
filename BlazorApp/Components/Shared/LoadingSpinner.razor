@@ -1,0 +1,9 @@
+<div class="d-flex align-items-center justify-content-center gap-2 my-4">
+    <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+    <span class="text-muted">@Message</span>
+</div>
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = "Chargement des données...";
+}

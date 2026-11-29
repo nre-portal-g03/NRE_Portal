@@ -1,0 +1,93 @@
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  azureServiceConnection: 'nre'
+
+  # Azure Web Apps
+  webApiAppServiceName: 'NRE'
+  blazorAppServiceName: 'NRE'
+
+  # webApp = Windows App Service
+  # webAppLinux = Linux App Service
+  appServiceType: 'webAppLinux'
+
+resources:
+  pipelines:
+  - pipeline: CI
+    source: 'CI_DEV'
+    trigger:
+      branches:
+        include:
+          - dev
+
+stages:
+
+# Download
+
+- stage: Download
+  displayName: Download CI Artifacts
+
+  jobs:
+  - job: DownloadArtifacts
+    displayName: Download Blazor and WebAPI
+
+    steps:
+
+    - download: CI
+      artifact: BlazorApp
+
+    - download: CI
+      artifact: WebAPI
+
+    - script: |
+        echo "Downloaded artifacts:"
+        find "$(Pipeline.Workspace)/CI" -maxdepth 3 -type f
+      displayName: Verify downloaded artifacts
+
+
+# Deploy
+
+- stage: DeployDev
+  displayName: Deploy to Azure Dev
+
+  dependsOn: Download
+  condition: succeeded()
+
+  jobs:
+  - deployment: DeployApp
+    displayName: Deploy Blazor and WebAPI
+
+    environment: dev
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+
+          # Deployment jobs automatically download
+          # artifacts from associated pipeline resources.
+
+          # Deploy WebAPI
+
+          - task: AzureWebApp@1
+            displayName: Deploy WebAPI to Azure
+            inputs:
+              azureSubscription: '$(azureServiceConnection)'
+              appType: '$(appServiceType)'
+              appName: '$(webApiAppServiceName)'
+              package: '$(Pipeline.Workspace)/CI/WebAPI/*.zip'
+              deploymentMethod: zipDeploy
+
+          # Deploy BlazorApp
+
+          - task: AzureWebApp@1
+            displayName: Deploy BlazorApp to Azure
+            inputs:
+              azureSubscription: '$(azureServiceConnection)'
+              appType: '$(appServiceType)'
+              appName: '$(blazorAppServiceName)'
+              package: '$(Pipeline.Workspace)/CI/BlazorApp/*.zip'
+              deploymentMethod: zipDeploy

@@ -1,0 +1,29 @@
+@* TÂCHE 23 : fil d'ariane + bouton retour. EnergyName null => on est sur la page liste. *@
+@inject IJSRuntime JS
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><NavLink href="/">Home</NavLink></li>
+            @if (EnergyName is null)
+            {
+                <li class="breadcrumb-item active" aria-current="page">NER</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item"><NavLink href="/ner">NER</NavLink></li>
+                <li class="breadcrumb-item active" aria-current="page">@EnergyName</li>
+            }
+        </ol>
+    </nav>
+    <button class="btn btn-outline-secondary btn-sm" @onclick="GoBack">
+        ← Retour
+    </button>
+</div>
+
+@code {
+    [Parameter]
+    public string? EnergyName { get; set; }
+
+    private async Task GoBack() => await JS.InvokeVoidAsync("history.back");
+}

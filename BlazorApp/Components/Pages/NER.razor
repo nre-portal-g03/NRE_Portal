@@ -1,0 +1,122 @@
+
+@page "/ner"
+@rendermode InteractiveServer
+@attribute [StreamRendering]
+@inject EnergyApi Api
+@inject InstallationApi InstallationApi
+@inject FederalInstallationApi FederalInstallationApi
+
+<PageTitle>Nouvelles énergies renouvelables</PageTitle>
+
+<NerBreadcrumb />
+
+<h1 class="mb-4">Nouvelles énergies renouvelables...</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-3 shadow-sm mb-4">
+            <h5 class="card-title text-center mb-3">Détail nouvelles ER</h5>
+
+            @if (error is not null)
+            {
+                <div class="alert alert-warning mb-0" role="alert">@error</div>
+            }
+            else if (energies is null)
+            {
+                <LoadingSpinner />
+            }
+            else
+            {
+                <EnergyTiles Energies="energies" />
+            }
+        </div>
+
+        <div class="card p-3 shadow-sm">
+            <h6 class="text-center">Production comparative</h6>
+            @if (comparisonError is not null)
+            {
+                <div class="alert alert-warning mb-0" role="alert">@comparisonError</div>
+            }
+            else if (comparisons is null)
+            {
+                <LoadingSpinner />
+            }
+            else
+            {
+                <EnergyComparisonChart Comparisons="comparisons" />
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-end mb-2">
+            <NavLink href="/private-installation" class="btn btn-link text-dark text-decoration-none d-flex align-items-center gap-2">
+                <span>Ajouter mon installation</span>
+                <span class="installation-icon installation-icon-add" aria-hidden="true"></span>
+            </NavLink>
+        </div>
+
+        <div class="card p-3 shadow-sm text-center">
+            <h5 class="text-muted mb-3">Carte des installations</h5>
+            @if (installationError is not null)
+            {
+                <div class="alert alert-warning" role="alert">@installationError</div>
+            }
+            @if (federalInstallationError is not null)
+            {
+                <div class="alert alert-warning" role="alert">@federalInstallationError</div>
+            }
+            <InstallationMap Installations="installations" FederalInstallations="federalInstallations" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<EnergyType>? energies;
+    private string? error;
+    private List<EnergyComparison>? comparisons;
+    private string? comparisonError;
+    private IReadOnlyList<Installation> installations = [];
+    private string? installationError;
+    private IReadOnlyList<FederalInstallation> federalInstallations = [];
+    private string? federalInstallationError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            energies = await Api.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            error = $"WebAPI injoignable : {ex.Message}";
+        }
+
+        try
+        {
+            comparisons = await Api.GetComparisonAsync();
+        }
+        catch (Exception)
+        {
+            comparisonError = "La production comparative n'a pas pu être chargée.";
+        }
+
+        try
+        {
+            installations = await InstallationApi.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            installationError = "Les installations enregistrées n'ont pas pu être chargées.";
+        }
+
+        try
+        {
+            federalInstallations = await FederalInstallationApi.GetAllAsync();
+        }
+        catch (Exception)
+        {
+            federalInstallationError = "Les installations du registre de l'OFEN n'ont pas pu être chargées.";
+        }
+    }
+}
