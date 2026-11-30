@@ -9,20 +9,33 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Moq.Protected;
 
+// ============================================================================
+// TEST DOUBLES — RÉFÉRENCE
+// ============================================================================
+// 1. Dummy : Object passed around but never used (fills parameter lists).
+// 2. Fake  : Working but simplified implementation, not for production (e.g., in-memory DB).
+// 3. Stub  : Provides predetermined answers to method calls (controls indirect inputs).
+// 4. Mock  : Verifies interactions and call expectations (fails test if expectations aren't met).
+// 5. Spy   : Stub variation that records call details to inspect how the object was used.
+// ============================================================================
+
 namespace BlazorApp.Tests.Components.Pages;
 
 /// <summary>Vérifie les états de rendu de la page de détail d'une énergie.</summary>
 public sealed class EnergyDetailTests : BunitContext
 {
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public void Render_WhenEnergyExists_DisplaysDetailsAndTiles()
     {
+        // Arrange
         var energy = CreateEnergy("solar", "Solaire");
         ConfigureApi(energy, [energy, CreateEnergy("wind", "Éolien")]);
 
+        // Act
         var cut = Render<EnergyDetail>(parameters => parameters
             .Add(parameter => parameter.EnergyId, "solar"));
 
+        // Assert
         Assert.Contains("Solaire", cut.Markup);
         Assert.Contains(energy.ProductionKwh.ToString("N0"), cut.Markup);
         Assert.Contains(energy.SharePercentage.ToString("N1"), cut.Markup);
@@ -33,34 +46,41 @@ public sealed class EnergyDetailTests : BunitContext
         Assert.Equal("Solaire", cut.Find("h1").TextContent);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public void Render_WhenEnergyDoesNotExist_DisplaysNotFoundMessage()
     {
+        // Arrange
         ConfigureApi(null, [CreateEnergy("wind", "Éolien")]);
 
+        // Act
         var cut = Render<EnergyDetail>(parameters => parameters
             .Add(parameter => parameter.EnergyId, "missing"));
 
+        // Assert
         Assert.Contains("Énergie « missing » introuvable.", cut.Markup);
         Assert.DoesNotContain("Chargement des informations", cut.Markup);
         Assert.Equal("missing", cut.Find("h1").TextContent);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public void Render_WhenApiFails_DisplaysConnectionError()
     {
+        // Arrange
         ConfigureApiException(new HttpRequestException("serveur indisponible"));
 
+        // Act
         var cut = Render<EnergyDetail>(parameters => parameters
             .Add(parameter => parameter.EnergyId, "solar"));
 
+        // Assert
         Assert.Contains("WebAPI injoignable : serveur indisponible", cut.Markup);
         Assert.Contains("role=\"alert\"", cut.Markup);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public void Render_WhileApiIsLoading_DisplaysLoadingSpinner()
     {
+        // Arrange
         var pendingResponse = new TaskCompletionSource<HttpResponseMessage>();
         var handler = new Mock<HttpMessageHandler>(MockBehavior.Strict);
         handler
@@ -70,17 +90,20 @@ public sealed class EnergyDetailTests : BunitContext
             .Returns((HttpRequestMessage _, CancellationToken _) => pendingResponse.Task);
         ConfigureApi(handler);
 
+        // Act
         var cut = Render<EnergyDetail>(parameters => parameters
             .Add(parameter => parameter.EnergyId, "solar"));
 
+        // Assert
         Assert.Contains("Chargement des informations...", cut.Markup);
 
         pendingResponse.SetResult(JsonResponse(new List<EnergyType>()));
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task SetParameters_WhenAllEnergiesAreAlreadyLoaded_ReusesTheTilesData()
     {
+        // Arrange
         var first = CreateEnergy("solar", "Solaire");
         var second = CreateEnergy("wind", "Éolien");
         var requests = new List<string>();
@@ -98,6 +121,7 @@ public sealed class EnergyDetailTests : BunitContext
             });
         ConfigureApi(handler);
 
+        // Act
         var cut = Render<EnergyDetail>(parameters => parameters
             .Add(parameter => parameter.EnergyId, "solar"));
 
@@ -107,10 +131,12 @@ public sealed class EnergyDetailTests : BunitContext
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         await ((Task)lifecycle!.Invoke(cut.Instance, null)!);
 
+        // Assert
         Assert.Equal(1, requests.Count(request => request == "/api/renewableenergy"));
         Assert.Contains("/api/renewableenergy/wind", requests);
     }
 
+    // Fixture : configure l’environnement API du composant avec des données prédéfinies.
     private void ConfigureApi(EnergyType? current, List<EnergyType> all)
     {
         var handler = CreateHandler(request => request.RequestUri!.PathAndQuery switch
@@ -122,11 +148,13 @@ public sealed class EnergyDetailTests : BunitContext
         ConfigureApi(handler);
     }
 
+    // Stub : configure l’environnement API pour lever une exception prédéfinie.
     private void ConfigureApiException(Exception exception)
     {
         ConfigureApi(CreateHandler(_ => throw exception));
     }
 
+    // SUT Factory : configure la dépendance HTTP utilisée par le composant testé.
     private void ConfigureApi(Mock<HttpMessageHandler> handler)
     {
         var http = new HttpClient(handler.Object)
@@ -136,6 +164,7 @@ public sealed class EnergyDetailTests : BunitContext
         Services.AddSingleton(new EnergyApi(http));
     }
 
+    // Mock/Stub Factory : configure le mock HTTP avec une réponse prédéfinie.
     private static Mock<HttpMessageHandler> CreateHandler(
         Func<HttpRequestMessage, HttpResponseMessage> responseFactory)
     {
@@ -155,6 +184,7 @@ public sealed class EnergyDetailTests : BunitContext
             Content = JsonContent.Create(value)
         };
 
+    // Fixture : génère un type d’énergie pour les tests.
     private static EnergyType CreateEnergy(string id, string name) => new()
     {
         Id = id,
