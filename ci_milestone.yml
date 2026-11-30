@@ -80,6 +80,8 @@ stages:
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
+          --collect:"XPlat Code Coverage"
+          --settings $(solutionRoot)/coverage.runsettings
         publishTestResults: true
 
   # WebAPI Tests
@@ -107,6 +109,8 @@ stages:
         arguments: >
           --configuration $(buildConfiguration)
           --no-restore
+          --collect:"XPlat Code Coverage"
+          --settings $(solutionRoot)/coverage.runsettings
         publishTestResults: true
 
 # Build
