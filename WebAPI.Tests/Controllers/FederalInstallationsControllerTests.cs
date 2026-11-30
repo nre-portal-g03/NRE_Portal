@@ -9,20 +9,34 @@ using Moq.Protected;
 using WebAPI.Controllers;
 using WebAPI.Data;
 
+// ============================================================================
+// TEST DOUBLES — RÉFÉRENCE
+// ============================================================================
+// 1. Dummy : Object passed around but never used (fills parameter lists).
+// 2. Fake  : Working but simplified implementation, not for production (e.g., in-memory DB).
+// 3. Stub  : Provides predetermined answers to method calls (controls indirect inputs).
+// 4. Mock  : Verifies interactions and call expectations (fails test if expectations aren't met).
+// 5. Spy   : Stub variation that records call details to inspect how the object was used.
+// ============================================================================
+
 namespace WebAPI.Tests.Controllers;
 
 /// <summary>Vérifie le contrôleur des installations fédérales.</summary>
 public sealed class FederalInstallationsControllerTests
 {
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_WhenSourceSucceeds_ReturnsInstallations()
     {
-        await using var db = CreateDbContext();
-        var handler = CreateHandler(CreateArchive());
+        
+        // Arrange
+        await using var db = CreateDbContext(); // Fake : "an in-memory database replacing a real database"
+        var handler = CreateHandler(CreateArchive()); // Mock utilisé comme stub HTTP : fournit une archive prédéfinie
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.GetAll(CancellationToken.None);
 
+        // Assert
         var ok = Assert.IsType<OkObjectResult>(result.Result);
         var installations = Assert.IsAssignableFrom<IEnumerable<WebAPI.Models.FederalInstallation>>(ok.Value);
         var installation = Assert.Single(installations);
@@ -31,59 +45,72 @@ public sealed class FederalInstallationsControllerTests
         Assert.Equal("Photovoltaïque", installation.EnergyTypeName);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_WhenCalledTwice_UsesCachedInstallations()
     {
-        await using var db = CreateDbContext();
-        var handler = CreateHandler(CreateArchive());
+        // Arrange
+        await using var db = CreateDbContext(); // Fake : "an in-memory database replacing a real database"
+        var handler = CreateHandler(CreateArchive()); // Mock HTTP vérifié après les deux appels
         var controller = CreateController(db, handler);
 
+        // Act
         await controller.GetAll(CancellationToken.None);
         await controller.GetAll(CancellationToken.None);
 
+        // Assert
         handler.Protected().Verify("SendAsync", Times.Once(), ItExpr.IsAny<HttpRequestMessage>(),
             ItExpr.IsAny<CancellationToken>());
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_WhenSourceRequestFails_ReturnsServiceUnavailable()
     {
-        await using var db = CreateDbContext();
-        var handler = CreateHandler(new HttpRequestException());
+        // Arrange
+        await using var db = CreateDbContext(); // Fake : "an in-memory database replacing a real database"
+        var handler = CreateHandler(new HttpRequestException()); // Mock utilisé comme stub : force une HttpRequestException
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.GetAll(CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_WhenSourceTimesOut_ReturnsServiceUnavailable()
     {
-        await using var db = CreateDbContext();
-        var handler = CreateHandler(new TaskCanceledException());
+        // Arrange
+        await using var db = CreateDbContext(); // Fake : "an in-memory database replacing a real database"
+        var handler = CreateHandler(new TaskCanceledException()); // Mock utilisé comme stub : force une TaskCanceledException
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.GetAll(CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_WhenSourceArchiveIsInvalid_ReturnsBadGateway()
     {
-        await using var db = CreateDbContext();
-        var handler = CreateHandler([1, 2, 3]);
+        // Arrange
+        await using var db = CreateDbContext(); // Fake : "an in-memory database replacing a real database"
+        var handler = CreateHandler([1, 2, 3]); // Mock utilisé comme stub : fournit une archive invalide prédéfinie
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.GetAll(CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status502BadGateway, problem.StatusCode);
     }
 
+    // SUT Factory: Private helper method to instantiate the controller (System Under Test) with its dependencies.
     private static FederalInstallationsController CreateController(
         NreDbContext db, Mock<HttpMessageHandler> handler)
     {
@@ -95,6 +122,7 @@ public sealed class FederalInstallationsControllerTests
             new FederalInstallationSource(http), new EnergyStore(db), new MemoryCache(new MemoryCacheOptions()));
     }
 
+    // Factory de mock HTTP configuré comme stub : retourne un contenu prédéfini.
     private static Mock<HttpMessageHandler> CreateHandler(byte[] archive)
     {
         var handler = new Mock<HttpMessageHandler>(MockBehavior.Loose);
@@ -109,6 +137,7 @@ public sealed class FederalInstallationsControllerTests
         return handler;
     }
 
+    // Factory de mock HTTP configuré pour lever une exception prédéfinie.
     private static Mock<HttpMessageHandler> CreateHandler(Exception exception)
     {
         var handler = new Mock<HttpMessageHandler>(MockBehavior.Loose);
@@ -120,6 +149,7 @@ public sealed class FederalInstallationsControllerTests
         return handler;
     }
 
+    // Fixture : génère une archive CSV compressée pour le test.
     private static byte[] CreateArchive()
     {
         using var output = new MemoryStream();
@@ -135,6 +165,7 @@ public sealed class FederalInstallationsControllerTests
         return output.ToArray();
     }
 
+    // Fake : crée un contexte EF Core utilisant une base de données en mémoire.
     private static NreDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<NreDbContext>()
