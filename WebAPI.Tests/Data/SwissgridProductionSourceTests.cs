@@ -60,6 +60,25 @@ public sealed class SwissgridProductionSourceTests
         Assert.Equal(5_000_000, result.Single(row => row.Year == 2025 && row.EnergyTypeId == "biogaz").ProductionKwh);
     }
 
+    [Fact]
+    public async Task GetAnnualSummariesAsync_IncludesOnlyExplicitlyMappedCarriers()
+    {
+        // Arrange
+        var csv = "Datum,Energietraeger,Produktion_GWh\n"
+            + "2025-01-01,Photovoltaik,1\n2025-01-01,Wind,2\n"
+            + "2025-01-01,Flusskraft,3\n2025-01-01,Thermische,4\n"
+            + "2025-01-01,Kernkraft,100\n2025-01-01,Speicherkraft,200\n";
+        var source = CreateSource(csv);
+
+        // Act
+        var result = await source.GetAnnualSummariesAsync();
+
+        // Assert
+        var summary = Assert.Single(result);
+        Assert.Equal(2025, summary.Year);
+        Assert.Equal(10_000_000, summary.ProductionKwh);
+    }
+
     // Mock/Stub Factory : configure la source avec une réponse CSV prédéfinie.
     private static SwissgridProductionSource CreateSource(string csv)
     {

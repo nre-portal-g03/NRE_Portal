@@ -32,6 +32,20 @@ public sealed class EnergyStoreTests
             result.Select(energy => energy.Name));
     }
 
+    [Fact]
+    public async Task GetAllAsync_ReturnsPercentagesThatRepresentACompleteDistribution()
+    {
+        // Arrange
+        await using var db = CreateDbContext();
+        var store = new EnergyStore(db);
+
+        // Act
+        var result = await store.GetAllAsync();
+
+        // Assert
+        Assert.Equal(100f, result.Sum(energy => energy.SharePercentage));
+    }
+
     [Fact] //Tests which are always true. They test invariant conditions.
     public async Task FindAsync_ReturnsEnergyUsingCaseInsensitiveId()
     {
