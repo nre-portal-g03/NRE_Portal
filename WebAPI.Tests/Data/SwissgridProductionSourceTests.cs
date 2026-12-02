@@ -79,6 +79,35 @@ public sealed class SwissgridProductionSourceTests
         Assert.Equal(10_000_000, summary.ProductionKwh);
     }
 
+    [Fact]
+    public async Task GetAnnualSummariesAsync_IgnoresNegativeProductionValues()
+    {
+        // Arrange
+        var csv = "Datum,Energietraeger,Produktion_GWh\n2025-01-01,Photovoltaik,-1\n";
+        var source = CreateSource(csv);
+
+        // Act
+        var result = await source.GetAnnualSummariesAsync();
+
+        // Assert
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetAnnualSummariesAsync_UsesLeapYearHoursForAveragePower()
+    {
+        // Arrange
+        var csv = "Datum,Energietraeger,Produktion_GWh\n2024-01-01,Photovoltaik,8.784\n";
+        var source = CreateSource(csv);
+
+        // Act
+        var result = await source.GetAnnualSummariesAsync();
+
+        // Assert
+        var summary = Assert.Single(result);
+        Assert.Equal(1_000, summary.PowerKw);
+    }
+
     // Mock/Stub Factory : configure la source avec une réponse CSV prédéfinie.
     private static SwissgridProductionSource CreateSource(string csv)
     {
