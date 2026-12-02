@@ -66,10 +66,12 @@ public sealed class SwissgridProductionSource(HttpClient http)
         return columns.Length >= 3
             && DateOnly.TryParseExact(columns[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             && double.TryParse(columns[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var production)
-            && production >= 0
+            && IsValidProduction(production)
                 ? (date.Year, columns[1], production)
                 : null;
     }
+
+    private static bool IsValidProduction(double production) => production >= 0;
 
     private static AnnualEnergySummary CreateSummary(int year, double productionGwh)
     {
