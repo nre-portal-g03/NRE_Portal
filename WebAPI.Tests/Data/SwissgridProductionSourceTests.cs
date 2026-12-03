@@ -93,6 +93,24 @@ public sealed class SwissgridProductionSourceTests
         Assert.Empty(result);
     }
 
+    /// <summary>Ignore une ligne CSV lorsque le nombre de colonnes, la date ou la production est invalide.</summary>
+    [Theory]
+    [InlineData("2025-01-01,Photovoltaik")]
+    [InlineData("01.01.2025,Photovoltaik,5")]
+    [InlineData("2025-01-01,Photovoltaik,abc")]
+    public async Task GetAnnualSummariesAsync_WhenRowIsInvalid_ReturnsEmpty(string row)
+    {
+        // Arrange
+        var csv = $"Datum,Energietraeger,Produktion_GWh\n{row}";
+        var source = CreateSource(csv);
+
+        // Act
+        var result = await source.GetAnnualSummariesAsync();
+
+        // Assert
+        Assert.Empty(result);
+    }
+
     [Fact]
     public async Task GetAnnualSummariesAsync_UsesLeapYearHoursForAveragePower()
     {
