@@ -22,21 +22,11 @@ public sealed class NreDbContext(DbContextOptions<NreDbContext> options) : DbCon
             energy.Property(item => item.Id).HasMaxLength(32);
             energy.Property(item => item.Name).HasMaxLength(100).IsRequired();
             energy.Property(item => item.Description).IsRequired();
-            var energies = new[]
-            {
-                new EnergyType { Id = "pv", Name = "Photovoltaïque", ProductionKwh = 412_000_000f, Description = "Installations solaires sur toitures et en plaine, forte croissance en Valais." },
-                new EnergyType { Id = "eolien", Name = "Éolien", ProductionKwh = 29_000_000f, Description = "Parcs de Collonges et Martigny, exposés aux vents de la vallée du Rhône." },
-                new EnergyType { Id = "hydro", Name = "Mini-hydraulique", ProductionKwh = 186_000_000f, Description = "Petites centrales au fil de l'eau et turbinage des réseaux d'eau potable." },
-                new EnergyType { Id = "biogaz", Name = "Biogaz", ProductionKwh = 54_000_000f, Description = "Valorisation des déchets organiques agricoles et des boues d'épuration." }
-            };
-
-            var totalProductionKwh = energies.Sum(item => item.ProductionKwh);
-            foreach (var energyType in energies)
-            {
-                energyType.SharePercentage = energyType.ProductionKwh / totalProductionKwh * 100;
-            }
-
-            energy.HasData(energies);
+            energy.HasData(
+                new EnergyType { Id = "pv", Name = "Photovoltaïque", ProductionKwh = 412_000_000f, SharePercentage = 8.4f, Description = "Installations solaires sur toitures et en plaine, forte croissance en Valais." },
+                new EnergyType { Id = "eolien", Name = "Éolien", ProductionKwh = 29_000_000f, SharePercentage = 0.6f, Description = "Parcs de Collonges et Martigny, exposés aux vents de la vallée du Rhône." },
+                new EnergyType { Id = "hydro", Name = "Mini-hydraulique", ProductionKwh = 186_000_000f, SharePercentage = 3.8f, Description = "Petites centrales au fil de l'eau et turbinage des réseaux d'eau potable." },
+                new EnergyType { Id = "biogaz", Name = "Biogaz", ProductionKwh = 54_000_000f, SharePercentage = 1.1f, Description = "Valorisation des déchets organiques agricoles et des boues d'épuration." });
         });
 
         modelBuilder.Entity<Installation>(installation =>
