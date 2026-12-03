@@ -94,6 +94,32 @@ public sealed class RenewableEnergyControllerTests
         Assert.Same(expected, ok.Value);
     }
 
+    /// <summary>Utilise l’année UTC courante lorsque l’année est absente.</summary>
+    [Fact]
+    public async Task GetSummary_WhenYearIsAbsent_UsesCurrentYear()
+    {
+        // Arrange
+        await using var db = CreateDbContext();
+        var expected = new AnnualEnergySummary { Year = DateTime.UtcNow.Year };
+        var before = DateTime.UtcNow.Year;
+        var summaries = new Mock<IAnnualEnergySummaryStore>();
+        summaries.Setup(store => store.GetAsync(It.Is<int>(year => year == before || year == DateTime.UtcNow.Year),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
+        var controller = new RenewableEnergyController(
+            new EnergyStore(db), summaries.Object, CreateProductionSource(), Mock.Of<IEnergyComparisonStore>());
+
+        // Act
+        var result = await controller.GetSummary(null, CancellationToken.None);
+        var after = DateTime.UtcNow.Year;
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(expected, ok.Value);
+        summaries.Verify(store => store.GetAsync(It.Is<int>(year => year == before || year == after),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetSummary_WhenYearIsInvalid_ReturnsBadRequest()
     {
