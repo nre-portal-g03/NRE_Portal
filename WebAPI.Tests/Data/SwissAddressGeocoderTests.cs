@@ -79,6 +79,38 @@ public sealed class SwissAddressGeocoderTests
         Assert.Null(result);
     }
 
+    /// <summary>Rejette les résultats dont le code postal, le numéro ou la longitude ne correspond pas.</summary>
+    [Theory]
+    [InlineData("Rue du Lac 10, 19500 Lausanne", 6.6323)]
+    [InlineData("Rue du Lac 120, 1950 Lausanne", 6.6323)]
+    [InlineData("Rue du Lac 10, 1950 Lausanne", 180.1)]
+    public async Task FindAsync_WhenOneUncoveredConditionFails_ReturnsNull(string detail, double longitude)
+    {
+        // Arrange
+        var handler = CreateHandler(new
+        {
+            results = new[]
+            {
+                new
+                {
+                    attrs = new
+                    {
+                        detail,
+                        lat = 46.5197,
+                        lon = longitude
+                    }
+                }
+            }
+        });
+        var geocoder = CreateGeocoder(handler);
+
+        // Act
+        var result = await geocoder.FindAsync("Rue du Lac", "10", "1950", "Lausanne");
+
+        // Assert
+        Assert.Null(result);
+    }
+
     [Fact] //Tests which are always true. They test invariant conditions.
     public async Task FindAsync_WhenCoordinatesAreInvalid_ReturnsNull()
     {
