@@ -6,7 +6,7 @@
 <PageTitle>Accueil</PageTitle>
 
 <h1 class="mb-1">Nouvelles énergies renouvelables</h1>
-<p class="text-muted mb-4">Suivi de la production des nouvelles ER en Valais.</p>
+<p class="text-muted mb-4">Suivi de la production des nouvelles énergies renouvelables.</p>
 
 @if (error is not null)
 {
@@ -38,9 +38,9 @@ else
         </div>
         <div class="col-lg-6">
             <section class="card p-4 shadow-sm" aria-labelledby="power-title">
-                <h2 id="power-title" class="h4">Puissance [kW]</h2>
+                <h2 id="power-title" class="h4">Puissance moyenne équivalente [kW]</h2>
                 <p class="display-6 fw-bold text-success mb-0">@LatestHistory.PowerKw.ToString("N0") kW</p>
-                <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance sur une année en kW">
+                <svg viewBox="0 0 600 120" class="w-100" role="img" aria-label="Puissance moyenne équivalente sur une année en kW">
                     <line x1="48" y1="85" x2="552" y2="85" stroke="currentColor" />
                     <rect x="72" y="35" width="456" height="50" fill="currentColor" opacity=".15" />
                     <polyline points="@PowerCurvePoints" fill="none" stroke="currentColor" stroke-width="4" />

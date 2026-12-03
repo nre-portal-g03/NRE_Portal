@@ -9,36 +9,52 @@ using WebAPI.Controllers;
 using WebAPI.Data;
 using WebAPI.Models;
 
+// ============================================================================
+// TEST DOUBLES — RÉFÉRENCE
+// ============================================================================
+// 1. Dummy : Object passed around but never used (fills parameter lists).
+// 2. Fake  : Working but simplified implementation, not for production (e.g., in-memory DB).
+// 3. Stub  : Provides predetermined answers to method calls (controls indirect inputs).
+// 4. Mock  : Verifies interactions and call expectations (fails test if expectations aren't met).
+// 5. Spy   : Stub variation that records call details to inspect how the object was used.
+// ============================================================================
+
 namespace WebAPI.Tests.Controllers;
 
 /// <summary>Vérifie le contrôleur des installations privées.</summary>
 public sealed class InstallationsControllerTests
 {
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task GetAll_ReturnsOkWithInstallations()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var energy = await db.EnergyTypes.SingleAsync(item => item.Id == "pv");
         db.Installations.Add(CreateInstallation(energy.Id));
         await db.SaveChangesAsync();
         var controller = CreateController(db);
 
+        // Act
         var result = await controller.GetAll(CancellationToken.None);
 
+        // Assert
         var ok = Assert.IsType<OkObjectResult>(result.Result);
         var installations = Assert.IsAssignableFrom<IEnumerable<Installation>>(ok.Value);
         Assert.Single(installations);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenEnergyDoesNotExist_ReturnsValidationProblemWithoutGeocoding()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler();
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("unknown"), CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         var details = Assert.IsType<ValidationProblemDetails>(problem.Value);
         Assert.Contains(nameof(InstallationInput.EnergyTypeId), details.Errors.Keys);
@@ -46,55 +62,67 @@ public sealed class InstallationsControllerTests
             ItExpr.IsAny<CancellationToken>());
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenAddressIsNotFound_ReturnsValidationProblem()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler(HttpStatusCode.OK, new { results = Array.Empty<object>() });
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("pv"), CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         var details = Assert.IsType<ValidationProblemDetails>(problem.Value);
         Assert.Contains(nameof(InstallationInput.Street), details.Errors.Keys);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenGeocoderIsUnavailable_ReturnsServiceUnavailable()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler(new HttpRequestException());
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("pv"), CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenGeocoderTimesOut_ReturnsServiceUnavailable()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler(new TaskCanceledException());
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("pv"), CancellationToken.None);
 
+        // Assert
         var problem = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, problem.StatusCode);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenAddressIsFound_CreatesPhotovoltaicInstallation()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler(HttpStatusCode.OK, CreateGeocoderResponse());
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("pv"), CancellationToken.None);
 
+        // Assert
         var created = Assert.IsType<ObjectResult>(result.Result);
         Assert.Equal(StatusCodes.Status201Created, created.StatusCode);
         var installation = Assert.IsType<Installation>(created.Value);
@@ -106,21 +134,25 @@ public sealed class InstallationsControllerTests
         Assert.Equal(6.6323, installation.Longitude);
     }
 
-    [Fact]
+    [Fact] //Tests which are always true. They test invariant conditions.
     public async Task Create_WhenAddressIsFoundForNonPhotovoltaic_ClearsPhotovoltaicDetails()
     {
+        // Arrange
         await using var db = CreateDbContext();
         var handler = CreateHandler(HttpStatusCode.OK, CreateGeocoderResponse());
         var controller = CreateController(db, handler);
 
+        // Act
         var result = await controller.Create(CreateInput("hydro"), CancellationToken.None);
 
+        // Assert
         var created = Assert.IsType<ObjectResult>(result.Result);
         var installation = Assert.IsType<Installation>(created.Value);
         Assert.Null(installation.IntegrationType);
         Assert.Null(installation.PvCellType);
     }
 
+    // Fixture : génère une entrée d'installation pour les tests.
     private static InstallationInput CreateInput(string energyTypeId) => new()
     {
         Street = "  Rue du Lac  ",
@@ -136,6 +168,7 @@ public sealed class InstallationsControllerTests
         PvCellType = "monocristallin"
     };
 
+    // Fixture : génère une installation pour les tests.
     private static Installation CreateInstallation(string energyTypeId) => new()
     {
         Street = "Rue existante",
@@ -151,6 +184,7 @@ public sealed class InstallationsControllerTests
         Longitude = 6.6
     };
 
+    // SUT Factory : construit le contrôleur testé avec ses dépendances.
     private static InstallationsController CreateController(NreDbContext db, Mock<HttpMessageHandler>? handler = null)
     {
         handler ??= CreateHandler();
@@ -186,6 +220,7 @@ public sealed class InstallationsControllerTests
         return handler;
     }
 
+    // Fixture : génère une réponse de géocodage pour les tests.
     private static object CreateGeocoderResponse() => new
     {
         results = new[]
