@@ -71,9 +71,4 @@ installation flow, submit an incomplete form (it must be rejected), then submit
 a valid Swiss address and verify its energy type and location on `/ner`.
 
 # Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
-
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+Create a branch for your topic, run the tests with `dotnet test` and open a pull request. The `main` branch is protected: it requires one approval and passing checks.
