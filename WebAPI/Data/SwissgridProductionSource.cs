@@ -31,7 +31,7 @@ public sealed class SwissgridProductionSource(HttpClient http)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Skip(1)
             .Select(ParseLine)
-            .Where(item => item is not null)
+            .Where(item => item is not null && EnergyTypeIds.ContainsKey(item.Value.Carrier))
             .GroupBy(item => item!.Value.Year)
             .OrderBy(group => group.Key)
             .Select(group => CreateSummary(group.Key, group.Sum(item => item!.Value.ProductionGwh)))
@@ -66,9 +66,12 @@ public sealed class SwissgridProductionSource(HttpClient http)
         return columns.Length >= 3
             && DateOnly.TryParseExact(columns[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             && double.TryParse(columns[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var production)
+            && IsValidProduction(production)
                 ? (date.Year, columns[1], production)
                 : null;
     }
+
+    private static bool IsValidProduction(double production) => production >= 0;
 
     private static AnnualEnergySummary CreateSummary(int year, double productionGwh)
     {
